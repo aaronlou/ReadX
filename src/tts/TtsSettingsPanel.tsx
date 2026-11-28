@@ -152,6 +152,30 @@ export function TtsSettingsPanel({
         ))}
       </div>
 
+      {/*
+        「优先用本地服务」。
+        放在服务商列表正下方 —— 它是关于**选择顺序**的，不是某一家服务商的参数，
+        塞进某一家的配置里会让人以为只对那家生效。
+      */}
+      {settings.ttsEngine === 'cloud' && (
+        <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
+          <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-200">
+            <input
+              type="checkbox"
+              checked={settings.preferLocal}
+              onChange={(event) => onChange({ preferLocal: event.target.checked })}
+              className="mt-0.5 size-3.5 cursor-pointer accent-emerald-400"
+            />
+            <span>
+              {t('tts_preferLocal')}
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">
+                {t('tts_preferLocalHint')}
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
+
       {settings.ttsEngine === 'cloud' && (
         // 本地服务用自己的说明，且**不要用警告色** ——
         // "音频不出本机"是好消息，涂成 Amber 会让人以为出事了。

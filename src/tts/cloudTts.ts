@@ -141,7 +141,7 @@ export class CloudTtsProvider implements TtsProvider {
 
     let clip: Clip;
     try {
-      clip = await this.getClip(spec, text, voice, 'speak');
+      clip = await this.getClip(spec, text, voice, 'speak', opts.lang);
     } catch (error) {
       const err = error as Error & { hint?: string };
       this.onError?.(err.message, err.hint);
@@ -173,7 +173,7 @@ export class CloudTtsProvider implements TtsProvider {
     if (this.clips.has(this.cacheKey(spec, first.text, voice))) return;
 
     console.debug('[ReadX] 预取 →', preview(first.text));
-    void this.getClip(spec, first.text, voice, 'prefetch').catch(() => {
+    void this.getClip(spec, first.text, voice, 'prefetch', lang).catch(() => {
       // 预取失败无所谓，真读到时候会再试一次
     });
   }
@@ -224,6 +224,7 @@ export class CloudTtsProvider implements TtsProvider {
     text: string,
     voice: string,
     priority: Priority,
+    lang: string,
   ): Promise<Clip> {
     const key = this.cacheKey(spec, text, voice);
 
@@ -241,7 +242,7 @@ export class CloudTtsProvider implements TtsProvider {
     const task = (async () => {
       await this.acquire(priority);
       try {
-        const clip = await this.requestClip(spec, text, voice);
+        const clip = await this.requestClip(spec, text, voice, lang);
         this.remember(key, clip);
         return clip;
       } finally {
@@ -326,14 +327,14 @@ export class CloudTtsProvider implements TtsProvider {
       // 等这一块播完再去请求下一块，块与块之间必然断一次。
       const next = chunks[i + 1];
       if (next) {
-        void this.getClip(spec, next.text, voice, 'prefetch').catch(() => {
+        void this.getClip(spec, next.text, voice, 'prefetch', opts.lang).catch(() => {
           // 预取失败无所谓，真轮到它时会再试
         });
       }
 
       let clip: Clip;
       try {
-        clip = await this.getClip(spec, chunk.text, voice, 'speak');
+        clip = await this.getClip(spec, chunk.text, voice, 'speak', opts.lang);
       } catch (error) {
         const err = error as Error & { hint?: string };
         this.onError?.(err.message, err.hint);
@@ -439,7 +440,12 @@ export class CloudTtsProvider implements TtsProvider {
     });
   }
 
-  private async requestClip(spec: CloudTtsSpec, text: string, voice: string): Promise<Clip> {
+  private async requestClip(
+    spec: CloudTtsSpec,
+    text: string,
+    voice: string,
+    lang: string,
+  ): Promise<Clip> {
     const startedAt = performance.now();
 
     const response = (await browser.runtime.sendMessage({
@@ -447,6 +453,10 @@ export class CloudTtsProvider implements TtsProvider {
       providerId: spec.id,
       text,
       voice,
+      // 语言要一起发：如果 background 决定改用别的服务商（比如本地不可用
+      // 时回落到 DeepSeek），那边得按新服务商重新挑音色 —— 而两家的音色
+      // ID 是两套完全不同的东西（af_heart vs stella）。
+      lang,
     })) as CloudTtsSynthesizeResponse | undefined;
 
     if (!response?.ok || !response.audio) {

@@ -2,7 +2,15 @@ import { browser, defineBackground } from '#imports';
 import { getProviderCredentials } from '@/credentials';
 import { t } from '@/i18n';
 import type { CldResult } from '@/lang/cld';
+import { getSettings, type ReadXSettings } from '@/settings';
+import {
+  LOCAL_COOLDOWN_MS,
+  buildProviderChain,
+  shouldMarkLocalDown,
+  voiceForCandidate,
+} from '@/tts/fallback';
 import { CloudTtsError, findCloudProvider } from '@/tts/providers';
+import type { CloudTtsSpec } from '@/tts/providers';
 import type {
   CloudTtsSynthesizeResponse,
   ProbePageContextsResponse,
@@ -78,6 +86,9 @@ export default defineBackground(() => {
   );
 });
 
+/** 本地服务冷却到什么时候；0 表示没在冷却。纯逻辑在 `@/tts/fallback`。 */
+let localDownUntil = 0;
+
 async function handleCloudTts(
   message: Extract<RuntimeMessage, { type: 'readx:cloud-tts-synthesize' }>,
 ): Promise<CloudTtsSynthesizeResponse> {
@@ -85,6 +96,40 @@ async function handleCloudTts(
   if (!spec) {
     return { ok: false, error: t('bg_unknownProvider', [message.providerId]) };
   }
+
+  const settings = await getSettings();
+  const chain = buildProviderChain({
+    primary: spec,
+    preferLocal: settings.preferLocal,
+    localDownAt: localDownUntil,
+    now: Date.now(),
+    find: findCloudProvider,
+  });
+
+  let last: CloudTtsSynthesizeResponse | null = null;
+  for (const candidate of chain) {
+    const result = await synthesizeWith(candidate, message, settings);
+    if (result.ok) {
+      return { ...result, providerId: candidate.id };
+    }
+
+    last = result;
+    // 只有"根本没连上"才算本地不可用。HTTP 4xx/5xx 说明服务在，
+    // 只是这次请求有问题（音色名写错之类），不该因此冷落它一分钟。
+    if (shouldMarkLocalDown(candidate.id, result.code)) {
+      localDownUntil = Date.now() + LOCAL_COOLDOWN_MS;
+      console.warn('[ReadX] 本地语音服务不可用，接下来一分钟直接走备选服务商');
+    }
+  }
+
+  return last ?? { ok: false, error: t('bg_synthesizeFailed') };
+}
+
+async function synthesizeWith(
+  spec: CloudTtsSpec,
+  message: Extract<RuntimeMessage, { type: 'readx:cloud-tts-synthesize' }>,
+  settings: ReadXSettings,
+): Promise<CloudTtsSynthesizeResponse & { code?: number | string }> {
 
   if (message.text.length > spec.maxChars) {
     return {
@@ -106,14 +151,14 @@ async function handleCloudTts(
   try {
     const result = await spec.synthesize({
       text: message.text,
-      voice: message.voice,
+      voice: voiceForCandidate(spec, message, settings) ?? message.voice,
       credentials,
     });
     return { ok: true, ...result };
   } catch (error) {
     if (error instanceof CloudTtsError) {
       console.warn('[ReadX] 语音合成失败', spec.id, error.message);
-      return { ok: false, error: error.message, hint: error.hint };
+      return { ok: false, error: error.message, hint: error.hint, code: error.code };
     }
 
     // ⚠️ **绝不能 `throw error`。**

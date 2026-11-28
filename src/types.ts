@@ -159,6 +159,14 @@ export interface CloudTtsSynthesizeMessage {
   providerId: string;
   text: string;
   voice: string;
+  /**
+   * 这段文本的语言（BCP-47 主语言）。
+   *
+   * 存在的理由：background 可能会**改用别的服务商**（本地服务不可用时回落到
+   * 在线服务），而各家的音色 ID 互不相通，它必须按语言重新挑一个。
+   * 少了这个字段就只能把 A 家的音色 id 发给 B 家，换来一个必然的 400。
+   */
+  lang: string;
 }
 
 export interface CloudTtsSynthesizeResponse {
@@ -172,6 +180,8 @@ export interface CloudTtsSynthesizeResponse {
   error?: string;
   /** 用户能直接照做的提示 */
   hint?: string;
+  /** 实际是哪个服务商合成的 —— 可能不是请求里指定的那个（回落到备选） */
+  providerId?: string;
 }
 
 export type RuntimeMessage =

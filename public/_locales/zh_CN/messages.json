@@ -1084,6 +1084,9 @@
   "tts_grantReason": {
     "message": "，{0} 才能发请求。"
   },
+  "tts_localBadge": {
+    "message": "优先本地"
+  },
   "tts_maxChars": {
     "message": "单次上限 {0} 字符"
   },
@@ -1095,6 +1098,12 @@
   },
   "tts_permissionDenied": {
     "message": "没有授权访问 {0}，{1} 无法工作"
+  },
+  "tts_preferLocal": {
+    "message": "本地语音服务可用时，优先用它"
+  },
+  "tts_preferLocalHint": {
+    "message": "本地服务不花钱，音频也不出你的机器。它没在跑时会自动回落到上面选的服务商。"
   },
   "tts_preview": {
     "message": "试听"

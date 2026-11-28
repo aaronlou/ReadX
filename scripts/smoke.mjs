@@ -356,7 +356,58 @@ async function run({ locale, stripLocales }) {
       (speakingNow ?? '').slice(0, 80),
     );
 
-    // 换回系统音色，免得影响后面的检查
+    // ---------- 回落链：选了 DeepSeek，但本地在跑 → 应该走本地 ----------
+    //
+    // 这是「本地优先」的核心断言。故意把 DeepSeek 的 Key 留空 ——
+    // 如果链是通的，请求根本不会走到 DeepSeek，本地服务会先把活干了。
+    await cdp.eval(clickInOverlay('/stop|停止/i'));
+    await sleep(400);
+    await resetMockTts();
+
+    await cdp.send('Page.navigate', { url: `chrome-extension://${extId}/options.html` });
+    await waitFor(cdp, 'document.readyState === "complete"', { label: 'options' });
+    await sleep(700);
+    await cdp.eval(`
+      (async () => {
+        const current = (await chrome.storage.sync.get('settings')).settings ?? {};
+        await chrome.storage.sync.set({
+          settings: {
+            ...current,
+            ttsEngine: 'cloud',
+            cloudProvider: 'deepseek',
+            preferLocal: true,
+          },
+        });
+        // DeepSeek 故意不填 Key
+        await chrome.storage.local.set({
+          cloudCredentials: { local: { baseUrl: 'http://localhost:8899/v1' }, deepseek: {} },
+        });
+        return true;
+      })()
+    `);
+
+    await cdp.send('Page.navigate', { url: MOCK_URL });
+    await waitFor(cdp, 'document.readyState === "complete"', { label: '时间线' });
+    await waitFor(cdp, '!!document.querySelector("readx-overlay")', { timeout: 8000 });
+    await sleep(1200);
+    await cdp.eval(clickInOverlay('/got it|知道了|明白了/i'));
+    await sleep(300);
+    await cdp.eval(clickInOverlay('/play|播放|暂停|pause/i'));
+    await sleep(4000);
+
+    const chainStats = await mockTtsStats();
+    check(
+      chainStats.requests > 0,
+      '选了 DeepSeek 但本地在跑 → 实际走了本地服务',
+      `本地收到 ${chainStats.requests} 次请求`,
+    );
+    const chainText = await cdp.eval(OVERLAY_TEXT);
+    check(
+      !/not configured|未配置|请先填/i.test(chainText ?? ''),
+      '没有走到 DeepSeek（Key 是空的，走到了就会报未配置）',
+      (chainText ?? '').slice(0, 80),
+    );
+
     await cdp.eval(clickInOverlay('/stop|停止/i'));
 
     // ---------- 2. 选项页 ----------

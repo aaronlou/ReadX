@@ -52,6 +52,15 @@ export interface ReadXSettings {
   hasSeenIntro: boolean;
 
   /**
+   * 云语音时是否**优先用本地服务**，不可用再回落到选定的服务商。
+   *
+   * 本地服务（自己跑的 Kokoro 之类）免费、不限量、音频不出机器 ——
+   * 只要它在跑就没理由用收费接口。本地没起来时连接会被立刻拒绝，
+   * 回落几乎无感。
+   */
+  preferLocal: boolean;
+
+  /**
    * 是否在 x.com 上显示朗读控制条。
    *
    * 装了扩展就无条件往每个页面塞一条关不掉的横条，是很讨嫌的做法 ——
@@ -108,6 +117,7 @@ export const DEFAULT_SETTINGS: ReadXSettings = {
   voiceOverrides: {},
   readingLang: 'auto',
   hasSeenIntro: false,
+  preferLocal: true,
   overlayEnabled: true,
   overlayCollapsed: false,
   ttsEngine: 'system',

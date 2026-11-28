@@ -36,6 +36,14 @@ function arg(name, fallback) {
 
 const BASE_URL = arg('url', 'http://localhost:8880/v1');
 const LOCALE = arg('lang', 'zh');
+/**
+ * 加 `--chain` 时，选定服务商故意设成一个**没有 Key 的在线服务**，
+ * 然后验证请求真的被本地服务接走了。
+ *
+ * 这是在真服务上验证「本地优先」的最直接办法：在线那家的 Key 是空的，
+ * 一旦链没生效就会立刻报「未配置」，而不是默默走备用。
+ */
+const CHAIN_MODE = process.argv.includes('--chain');
 
 /** 控制条上的文案（只取叶子节点，避开注入的 <style>） */
 const OVERLAY_TEXT = `
@@ -117,14 +125,26 @@ async function main() {
     await cdp.eval(`(async () => {
       const current = (await chrome.storage.sync.get('settings')).settings ?? {};
       await chrome.storage.sync.set({
-        settings: { ...current, ttsEngine: 'cloud', cloudProvider: 'local' },
+        settings: {
+          ...current,
+          ttsEngine: 'cloud',
+          cloudProvider: ${JSON.stringify(CHAIN_MODE ? 'deepseek' : 'local')},
+          preferLocal: true,
+        },
       });
+      // 链模式：DeepSeek 故意不填 Key，链断了就会立刻报"未配置"
       await chrome.storage.local.set({
-        cloudCredentials: { local: { baseUrl: ${JSON.stringify(BASE_URL)} } },
+        cloudCredentials: {
+          local: { baseUrl: ${JSON.stringify(BASE_URL)} },
+          deepseek: {},
+        },
       });
       return true;
     })()`);
-    check(true, `已把朗读引擎指向 ${base}`);
+    check(
+      true,
+      CHAIN_MODE ? `选定 DeepSeek（无 Key），验证请求被 ${base} 接走` : `已把朗读引擎指向 ${base}`,
+    );
 
     await cdp.send('Page.navigate', { url: MOCK });
     await waitFor(cdp, 'document.readyState === "complete"');
