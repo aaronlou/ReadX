@@ -580,6 +580,9 @@
   "provider_common_errEmptyText": {
     "message": "Nothing to synthesize"
   },
+  "provider_common_errNetworkHint": {
+    "message": "Two usual causes: a VPN or proxy is blocking the request, or ReadX has not been given access to {0} yet — check the permissions box on the settings page."
+  },
   "provider_common_errNotFound": {
     "message": "Wrong API endpoint or model name"
   },

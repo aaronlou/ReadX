@@ -580,6 +580,9 @@
   "provider_common_errEmptyText": {
     "message": "待合成的文本为空"
   },
+  "provider_common_errNetworkHint": {
+    "message": "通常是两种原因：VPN 或代理挡住了请求；或者还没在设置页给 ReadX 授权 {0}。"
+  },
   "provider_common_errNotFound": {
     "message": "接口地址或模型名不对"
   },

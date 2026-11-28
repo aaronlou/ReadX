@@ -177,7 +177,9 @@ describe('豆包 spec', () => {
 
     await expect(
       doubaoSpec.synthesize(request({ credentials: { apiKey: 'k' } })),
-    ).rejects.toMatchObject({ hint: en('provider_doubao_errRequestFailedHint') });
+    ).rejects.toMatchObject({
+      hint: en('provider_common_errNetworkHint', ['openspeech.bytedance.com']),
+    });
   });
 
   it('空文本不发请求', async () => {

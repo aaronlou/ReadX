@@ -167,7 +167,7 @@ async function synthesizeDoubao(request: SynthesizeRequest): Promise<SynthesizeR
     });
   } catch (error) {
     throw new CloudTtsError(t('provider_doubao_errRequestFailed', (error as Error).message), {
-      hint: t('provider_doubao_errRequestFailedHint'),
+      hint: t('provider_common_errNetworkHint', ['openspeech.bytedance.com']),
     });
   }
 

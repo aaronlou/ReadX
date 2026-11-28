@@ -101,7 +101,7 @@ async function synthesizeOpenAI(request: SynthesizeRequest): Promise<SynthesizeR
     });
   } catch (error) {
     throw new CloudTtsError(t('provider_openai_errRequestFailed', (error as Error).message), {
-      hint: t('provider_openai_errRequestFailedHint'),
+      hint: t('provider_common_errNetworkHint', ['api.openai.com']),
     });
   }
 

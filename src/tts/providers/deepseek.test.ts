@@ -155,6 +155,15 @@ describe('DeepSeek 的错误提示要能指导下一步', () => {
     });
   });
 
+  it('连不上时的提示要同时提到网络和授权', async () => {
+    // 同样是 `Failed to fetch`，原因可能是 VPN/代理，也可能是没给
+    // api.deepseek.com 授权 —— 只说"检查网络"会把后一种人引到错误方向。
+    installFetch({ throwError: new TypeError('Failed to fetch') });
+    await expect(deepseekSpec.synthesize(request())).rejects.toMatchObject({
+      hint: en('provider_common_errNetworkHint', ['api.deepseek.com']),
+    });
+  });
+
   it('认证失败沿用通用的 401 提示', () => {
     expect(describeHttpFailure(401, 'DeepSeek')).toBe(en('provider_common_errAuth', ['DeepSeek']));
   });

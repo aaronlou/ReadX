@@ -89,7 +89,7 @@ async function synthesizeOpenRouter(request: SynthesizeRequest): Promise<Synthes
     });
   } catch (error) {
     throw new CloudTtsError(t('provider_openrouter_errRequestFailed', (error as Error).message), {
-      hint: t('provider_openrouter_errRequestFailedHint'),
+      hint: t('provider_common_errNetworkHint', ['openrouter.ai']),
     });
   }
 

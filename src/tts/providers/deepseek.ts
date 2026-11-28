@@ -108,7 +108,7 @@ async function synthesizeDeepseek(request: SynthesizeRequest): Promise<Synthesiz
     });
   } catch (error) {
     throw new CloudTtsError(t('provider_deepseek_errRequestFailed', (error as Error).message), {
-      hint: t('provider_deepseek_errRequestFailedHint'),
+      hint: t('provider_common_errNetworkHint', ['api.deepseek.com']),
     });
   }
 
