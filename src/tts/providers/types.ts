@@ -149,6 +149,30 @@ export function resolveVoice(
 }
 
 /**
+ * 读音频响应体。
+ *
+ * ⚠️ **`fetch` 成功不代表能拿到完整的响应体。** 连接中途断掉时，
+ * `response.arrayBuffer()` 会抛 `TypeError: Failed to fetch`。
+ *
+ * 这原本是各家 provider 里**唯一没被 try 包住**的网络操作，于是异常一路漏出去：
+ * provider 的 catch 抓不到 → background 的 `instanceof CloudTtsError` 也不匹配
+ * → 被 `throw error` 原样抛出 → 用户看到控制条上一句光秃秃的
+ * 「语音引擎 Failed to fetch」，既不知道是谁的问题，也不知道该做什么。
+ */
+export async function readAudioBody(
+  response: Response,
+  serviceName: string,
+): Promise<ArrayBuffer> {
+  try {
+    return await response.arrayBuffer();
+  } catch {
+    throw new CloudTtsError(t('provider_common_errBodyTruncated', serviceName), {
+      hint: t('provider_common_errBodyTruncatedHint'),
+    });
+  }
+}
+
+/**
  * 把常见 HTTP 失败翻译成"下一步该干什么"。
  *
  * `errorCode` 是服务商响应体里的 `error.code`（或 `error.type`）。

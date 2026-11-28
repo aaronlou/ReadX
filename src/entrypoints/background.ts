@@ -115,7 +115,21 @@ async function handleCloudTts(
       console.warn('[ReadX] 语音合成失败', spec.id, error.message);
       return { ok: false, error: error.message, hint: error.hint };
     }
-    throw error;
+
+    // ⚠️ **绝不能 `throw error`。**
+    //
+    // 这里是在 `runtime.onMessage` 的监听器里，抛出去会让消息通道以 reject 结束，
+    // 内容脚本收到的只是一个被剥掉所有字段的 Error —— 它的 message 就是原始那句
+    // （典型的是 `TypeError: Failed to fetch`）。结果是用户看到光秃秃一句
+    // 「语音引擎 Failed to fetch」，没有服务商名字、没有下一步建议。
+    //
+    // 包成 CloudTtsError 的形状返回，至少能说清是谁、以及这是 ReadX 的问题。
+    console.error('[ReadX] 语音合成抛出预料之外的错误', spec.id, error);
+    return {
+      ok: false,
+      error: t('bg_synthUnexpectedError', [spec.name, String((error as Error)?.message ?? error)]),
+      hint: t('bg_synthUnexpectedErrorHint'),
+    };
   }
 }
 

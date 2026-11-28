@@ -5,6 +5,12 @@
   "bg_notConfiguredHint": {
     "message": "Add them on the extension's settings page"
   },
+  "bg_synthUnexpectedError": {
+    "message": "Unexpected error from {0}: {1}"
+  },
+  "bg_synthUnexpectedErrorHint": {
+    "message": "This is a bug in ReadX, not something you did. Switching to the system voice for now."
+  },
   "bg_synthesizeFailed": {
     "message": "Synthesis failed"
   },
@@ -564,6 +570,12 @@
   },
   "provider_common_errAuth": {
     "message": "The API key may be invalid, or the {0} service isn't enabled"
+  },
+  "provider_common_errBodyTruncated": {
+    "message": "{0} stopped sending audio halfway through"
+  },
+  "provider_common_errBodyTruncatedHint": {
+    "message": "Usually a network hiccup. Try again, or switch provider if it keeps happening."
   },
   "provider_common_errEmptyText": {
     "message": "Nothing to synthesize"

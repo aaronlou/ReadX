@@ -3,6 +3,7 @@ import { OPENAI_COMPATIBLE_VOICES } from './openai';
 import {
   CloudTtsError,
   describeHttpFailure,
+  readAudioBody,
   type CloudTtsSpec,
   type SynthesizeRequest,
   type SynthesizeResult,
@@ -113,7 +114,7 @@ async function synthesizeOpenRouter(request: SynthesizeRequest): Promise<Synthes
     });
   }
 
-  const buffer = await response.arrayBuffer();
+  const buffer = await readAudioBody(response, t('provider_openrouter_name'));
   if (buffer.byteLength === 0) {
     throw new CloudTtsError(t('provider_openrouter_errEmptyAudio'));
   }

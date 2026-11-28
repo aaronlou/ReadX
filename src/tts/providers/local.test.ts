@@ -193,4 +193,23 @@ describe('429 的两种含义必须分开', () => {
     expect(describeHttpFailure(404, 'OpenAI')).toBe(en('provider_common_errNotFound'));
     expect(describeHttpFailure(503, 'OpenAI')).toBe(en('provider_common_errServer', ['OpenAI']));
   });
+
+  it('响应体中途断流要有能看懂的报错，不能漏出裸的 Failed to fetch', async () => {
+    // fetch 成功不代表能拿到完整响应体：连接中途断掉时
+    // `response.arrayBuffer()` 会抛 TypeError('Failed to fetch')。
+    // 这个异常原本没人接，一路漏到用户眼前。
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'audio/mpeg' },
+      json: async () => ({}),
+      arrayBuffer: async () => {
+        throw new TypeError('Failed to fetch');
+      },
+    }));
+
+    await expect(localSpec.synthesize(request())).rejects.toThrow(
+      en('provider_common_errBodyTruncated', [en('provider_local_name')]),
+    );
+  });
 });

@@ -5,6 +5,12 @@
   "bg_notConfiguredHint": {
     "message": "到扩展的选项页填写"
   },
+  "bg_synthUnexpectedError": {
+    "message": "{0} 报了预料之外的错误：{1}"
+  },
+  "bg_synthUnexpectedErrorHint": {
+    "message": "这是 ReadX 自己的问题，不是你操作错了。已临时切回系统语音。"
+  },
   "bg_synthesizeFailed": {
     "message": "合成失败"
   },
@@ -564,6 +570,12 @@
   },
   "provider_common_errAuth": {
     "message": "API Key 可能无效，或没有开通 {0} 服务"
+  },
+  "provider_common_errBodyTruncated": {
+    "message": "{0} 的音频传到一半断了"
+  },
+  "provider_common_errBodyTruncatedHint": {
+    "message": "通常是网络抖动。重试一下；如果一直这样，换一家服务商试试。"
   },
   "provider_common_errEmptyText": {
     "message": "待合成的文本为空"

@@ -2,6 +2,7 @@ import { t } from '@/i18n';
 import {
   CloudTtsError,
   describeHttpFailure,
+  readAudioBody,
   type CloudTtsSpec,
   type ProviderVoice,
   type SynthesizeRequest,
@@ -125,7 +126,7 @@ async function synthesizeOpenAI(request: SynthesizeRequest): Promise<SynthesizeR
   }
 
   // 和豆包不同：这里拿到的是**二进制音频流**，没有 base64 也没有字幕
-  const buffer = await response.arrayBuffer();
+  const buffer = await readAudioBody(response, t('provider_openai_name'));
   if (buffer.byteLength === 0) {
     throw new CloudTtsError(t('provider_openai_errEmptyAudio'));
   }

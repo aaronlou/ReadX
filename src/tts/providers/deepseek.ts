@@ -3,6 +3,7 @@ import { PROVIDER_ORIGINS } from './origins';
 import {
   CloudTtsError,
   describeHttpFailure,
+  readAudioBody,
   readTtsErrorBody,
   type CloudTtsSpec,
   type ProviderVoice,
@@ -122,7 +123,7 @@ async function synthesizeDeepseek(request: SynthesizeRequest): Promise<Synthesiz
     );
   }
 
-  const buffer = await response.arrayBuffer();
+  const buffer = await readAudioBody(response, t('provider_deepseek_name'));
   if (buffer.byteLength === 0) {
     throw new CloudTtsError(t('provider_deepseek_errEmptyAudio'));
   }
