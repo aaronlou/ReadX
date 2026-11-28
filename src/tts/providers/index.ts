@@ -1,3 +1,4 @@
+import { deepseekSpec } from './deepseek';
 import { doubaoSpec } from './doubao';
 import { localSpec } from './local';
 import { openaiSpec } from './openai';
@@ -14,9 +15,10 @@ import type { CloudTtsSpec } from './types';
  * 顺序 = 设置页里的展示顺序，**按海外用户的接入成本排**：
  *   1. OpenRouter —— 一个 Key 用多家的模型，注册即用
  *   2. OpenAI     —— 一个 Key，文档完善
- *   3. 豆包        —— 中文音色最好，但要火山引擎账号、控制台开通服务、
+ *   3. DeepSeek   —— 一个 Key，语种自动识别，中文音色自然
+ *   4. 豆包        —— 中文音色最好，但要火山引擎账号、控制台开通服务、
  *                    还得同时填 API Key 和 App ID，对海外用户门槛明显更高
- *   4. 本地服务    —— 零成本、不限量、音频不出机器，但要用户自己在本机跑一个
+ *   5. 本地服务    —— 零成本、不限量、音频不出机器，但要用户自己在本机跑一个
  *                    TTS 服务，所以排在最后
  *
  * 写新 spec 时的要点见 providers/types.ts 里 `CloudTtsSpec` 的注释。
@@ -25,6 +27,7 @@ import type { CloudTtsSpec } from './types';
 export const CLOUD_TTS_PROVIDERS: CloudTtsSpec[] = [
   openrouterSpec,
   openaiSpec,
+  deepseekSpec,
   doubaoSpec,
   localSpec,
 ];

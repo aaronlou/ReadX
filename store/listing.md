@@ -90,6 +90,8 @@ own API key:
 
 • OpenRouter — one key, many models
 • OpenAI — a single key, no setup beyond that
+• DeepSeek — one key, detects each post's language on its own
+• A local TTS server you run yourself — free, unlimited, nothing leaves your machine
 
 Bringing your own key means no middleman: you pay the provider directly at their
 rates, and your key is stored only on your own device.
@@ -169,6 +171,8 @@ ReadX 会滚动定位到一条帖子，判断它是什么语言，然后朗读�
 
 • OpenRouter —— 一个 Key 用多家的模型
 • OpenAI —— 一个 Key，配置最简单
+• DeepSeek —— 一个 Key，自动识别每条帖子的语种
+• 你自己在本机跑的 TTS 服务 —— 免费、不限量、音频不出机器
 
 自备 Key 意味着没有中间商：你按服务商的原价直接付费，Key 只存在你自己的设备上。
 

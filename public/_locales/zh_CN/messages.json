@@ -269,7 +269,7 @@
     "message": "可以用设备端翻译。"
   },
   "options_voiceHint": {
-    "message": "系统语音零配置但偏机械；豆包语音自然得多，需要自备 API Key、并且只在你主动启用时才申请域名权限。"
+    "message": "系统语音零配置但偏机械；云语音自然得多，需要自备 API Key，而且只在你主动启用某家服务商时才申请那个域名的权限。"
   },
   "options_voiceTitle": {
     "message": "语音"
@@ -579,6 +579,54 @@
   },
   "provider_common_errServer": {
     "message": "{0} 服务端异常，稍后重试"
+  },
+  "provider_deepseek_credApiKeyHelp": {
+    "message": "在 platform.deepseek.com 的「API keys」里创建。"
+  },
+  "provider_deepseek_credApiKeyLabel": {
+    "message": "API Key"
+  },
+  "provider_deepseek_errBadRequest": {
+    "message": "DeepSeek 拒绝了请求。通常是帖子没有可读文字，或者超过了 10,000 字符的上限。"
+  },
+  "provider_deepseek_errContentRisk": {
+    "message": "这条内容被 DeepSeek 的内容审核拦下了。不是你这边的问题 —— 跳到下一条，或者换一家服务商。"
+  },
+  "provider_deepseek_errEmptyAudio": {
+    "message": "DeepSeek 返回了空音频"
+  },
+  "provider_deepseek_errRequestFailed": {
+    "message": "连不上 DeepSeek：{0}"
+  },
+  "provider_deepseek_errRequestFailedHint": {
+    "message": "检查网络后重试。"
+  },
+  "provider_deepseek_errSynthesizeFailed": {
+    "message": "DeepSeek 合成失败（HTTP {0}）"
+  },
+  "provider_deepseek_errTimeout": {
+    "message": "DeepSeek 合成超时。试试更短的帖子，或者调小分块大小。"
+  },
+  "provider_deepseek_langEn": {
+    "message": "英语"
+  },
+  "provider_deepseek_langJa": {
+    "message": "日语"
+  },
+  "provider_deepseek_langZh": {
+    "message": "中文"
+  },
+  "provider_deepseek_name": {
+    "message": "DeepSeek 语音"
+  },
+  "provider_deepseek_summary": {
+    "message": "一个 API Key。自动识别语种，中文自然。"
+  },
+  "provider_deepseek_voiceNoteFemale": {
+    "message": "女声"
+  },
+  "provider_deepseek_voiceNoteMale": {
+    "message": "男声"
   },
   "provider_doubao_credAccessKeyHelp": {
     "message": "没有 API Key 时可以改用它 + App ID 来鉴权"

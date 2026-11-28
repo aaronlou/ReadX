@@ -269,7 +269,7 @@
     "message": "On-device translation works."
   },
   "options_voiceHint": {
-    "message": "System voices need no setup but sound robotic. Doubao Voice sounds much more natural, but you bring your own API key — and its domain permission is only requested when you turn it on."
+    "message": "System voices need no setup but sound robotic. Cloud voices sound much more natural, but you bring your own API key — and a provider's domain permission is only requested when you turn it on."
   },
   "options_voiceTitle": {
     "message": "Voice"
@@ -579,6 +579,54 @@
   },
   "provider_common_errServer": {
     "message": "The {0} service hit a server error — try again later"
+  },
+  "provider_deepseek_credApiKeyHelp": {
+    "message": "Create one at platform.deepseek.com under API keys."
+  },
+  "provider_deepseek_credApiKeyLabel": {
+    "message": "API key"
+  },
+  "provider_deepseek_errBadRequest": {
+    "message": "DeepSeek rejected the request. Usually an empty post, or text longer than the 10,000-character limit."
+  },
+  "provider_deepseek_errContentRisk": {
+    "message": "This post was rejected by DeepSeek's content filter. Nothing is wrong on your side — skip it or switch provider."
+  },
+  "provider_deepseek_errEmptyAudio": {
+    "message": "DeepSeek returned empty audio"
+  },
+  "provider_deepseek_errRequestFailed": {
+    "message": "Could not reach DeepSeek: {0}"
+  },
+  "provider_deepseek_errRequestFailedHint": {
+    "message": "Check your network, then try again."
+  },
+  "provider_deepseek_errSynthesizeFailed": {
+    "message": "DeepSeek could not synthesize speech (HTTP {0})"
+  },
+  "provider_deepseek_errTimeout": {
+    "message": "DeepSeek timed out while synthesizing. Try a shorter post or a smaller chunk size."
+  },
+  "provider_deepseek_langEn": {
+    "message": "English"
+  },
+  "provider_deepseek_langJa": {
+    "message": "Japanese"
+  },
+  "provider_deepseek_langZh": {
+    "message": "Chinese"
+  },
+  "provider_deepseek_name": {
+    "message": "DeepSeek voice"
+  },
+  "provider_deepseek_summary": {
+    "message": "One API key. Detects the language on its own, natural Mandarin."
+  },
+  "provider_deepseek_voiceNoteFemale": {
+    "message": "female"
+  },
+  "provider_deepseek_voiceNoteMale": {
+    "message": "male"
   },
   "provider_doubao_credAccessKeyHelp": {
     "message": "If you don't have an API key, authenticate with this plus the App ID instead"

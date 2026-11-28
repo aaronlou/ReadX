@@ -3,6 +3,7 @@ import { PROVIDER_ORIGINS } from './origins';
 import {
   CloudTtsError,
   describeHttpFailure,
+  readTtsErrorBody,
   type CloudTtsSpec,
   type ProviderVoice,
   type SynthesizeRequest,
@@ -172,7 +173,7 @@ async function synthesizeLocal(request: SynthesizeRequest): Promise<SynthesizeRe
   }
 
   if (!response.ok) {
-    const error = await readErrorBody(response);
+    const error = await readTtsErrorBody(response);
     throw new CloudTtsError(
       error.message || t('provider_local_errSynthesizeFailed', String(response.status)),
       {
@@ -206,42 +207,3 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-/**
- * 读出错误响应里的可读信息。
- *
- * **不同服务的错误形状不一样**，这是实测出来的：
- *   - OpenAI 系：`{ error: { message, type, code } }`
- *   - FastAPI 系（Kokoro-FastAPI、openedai-speech）：
- *     `{ detail: { error, message } }` 或 `{ detail: "..." }`
- *
- * 只认第一种的话，Kokoro 那条最有用的报错
- * （`Voice 'x' not found. Available voices: ...`）会被整个吞掉，
- * 用户只看到一句干巴巴的 "returned an error" —— 而那句话对解决问题毫无帮助。
- */
-async function readErrorBody(response: Response): Promise<{ message?: string; code?: string }> {
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: { message?: string; code?: string; type?: string } | string;
-    detail?: { message?: string; code?: string; type?: string; error?: string } | string;
-    message?: string;
-  };
-
-  const candidates = [body.error, body.detail];
-  let message: string | undefined;
-  let code: string | undefined;
-
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string') {
-      message ??= candidate;
-      continue;
-    }
-    if (!candidate || typeof candidate !== 'object') continue;
-    message ??= candidate.message;
-    code ??= candidate.code ?? candidate.type;
-    // FastAPI 的 `detail.error` 是个错误分类字符串（validation_error 之类）
-    if (!code && 'error' in candidate && typeof candidate.error === 'string') {
-      code = candidate.error;
-    }
-  }
-
-  return { message: message ?? body.message, code: code ?? undefined };
-}

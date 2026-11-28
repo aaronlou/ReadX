@@ -53,6 +53,8 @@ own API key:
 
 • OpenRouter — one key, many models
 • OpenAI — a single key, no setup beyond that
+• DeepSeek — one key, detects each post's language on its own
+• A local TTS server you run yourself — free, unlimited, nothing leaves your machine
 
 Bringing your own key means no middleman: you pay the provider directly at their
 rates, and your key is stored only on your own device.

@@ -59,6 +59,7 @@ provider to be synthesized into audio:
 | --- | --- | --- |
 | OpenRouter | `openrouter.ai` | <https://openrouter.ai/privacy> |
 | OpenAI | `api.openai.com` | <https://openai.com/policies/privacy-policy> |
+| DeepSeek | `api.deepseek.com` | <https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html> |
 | Local TTS server | `localhost` / `127.0.0.1` | No third party — the request never leaves your machine |
 | Doubao (ByteDance / Volcengine) | `openspeech.bytedance.com` | <https://www.volcengine.com/docs/6256/64902> |
 
@@ -127,6 +128,7 @@ ReadX 没有能力把这些读出去，它们存在的唯一目的是记住你�
 | --- | --- |
 | OpenRouter | `openrouter.ai` |
 | OpenAI | `api.openai.com` |
+| DeepSeek | `api.deepseek.com` |
 | 豆包（字节跳动 / 火山引擎） | `openspeech.bytedance.com` |
 | 本地语音服务 | `localhost` / `127.0.0.1` —— 请求不离开你的机器，没有第三方 |
 
