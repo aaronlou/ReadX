@@ -100,6 +100,65 @@ export default function App() {
         )}
       </Section>
 
+      <Section title={t('options_smartFilterTitle')} hint={t('options_smartFilterHint')}>
+        {settings ? (
+          <div className="space-y-3">
+            <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-200">
+              <input
+                type="checkbox"
+                checked={settings.smartFilter.enabled}
+                onChange={(event) =>
+                  update({ smartFilter: { ...settings.smartFilter, enabled: event.target.checked } })
+                }
+                className="mt-1 size-4 cursor-pointer accent-emerald-400"
+              />
+              <span>
+                {t('options_smartFilterEnable')}
+                <span className="mt-1 block text-xs leading-relaxed text-amber-200/80">
+                  {t('options_smartFilterPrivacy')}
+                </span>
+              </span>
+            </label>
+
+            <label className="block text-sm text-slate-300">
+              {t('options_filterModeLabel')}
+              <select
+                value={settings.smartFilter.mode}
+                onChange={(event) =>
+                  update({
+                    smartFilter: {
+                      ...settings.smartFilter,
+                      mode: event.target.value as ReadXSettings['smartFilter']['mode'],
+                    },
+                  })
+                }
+                className="mt-1 w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900 px-2 py-1.5 text-sm text-slate-100"
+              >
+                <option value="strict">{t('filterMode_strict')}</option>
+                <option value="balanced">{t('filterMode_balanced')}</option>
+                <option value="loose">{t('filterMode_loose')}</option>
+              </select>
+            </label>
+
+            <label className="block text-sm text-slate-300">
+              {t('options_interestsLabel')}
+              <textarea
+                value={settings.smartFilter.interests}
+                onChange={(event) =>
+                  update({ smartFilter: { ...settings.smartFilter, interests: event.target.value } })
+                }
+                rows={3}
+                placeholder={t('options_interestsPlaceholder')}
+                className="mt-1 w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500"
+              />
+              <span className="mt-1 block text-xs text-slate-500">{t('options_interestsHelp')}</span>
+            </label>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">{t('options_loading')}</p>
+        )}
+      </Section>
+
       <Section title={t('options_probeTitle')} hint={t('options_probeHint')}>
         <div className="mb-3 flex items-center gap-3">
           <button

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Reader } from '@/core/reader';
 import { t } from '@/i18n';
+import type { FilterMode } from '@/settings';
 import {
   MIN_POST_CHARS_CHOICES,
   patchSettings,
@@ -168,6 +169,26 @@ export function Overlay({
         {snap.engineWarning && (
           <div className="rounded-2xl border border-amber-400/40 bg-amber-950/90 px-4 py-2.5 text-xs leading-relaxed text-amber-100 shadow-2xl backdrop-blur">
             <span className="font-semibold">⚠️ {t('overlay_speechEngine')}</span> {snap.engineWarning}
+          </div>
+        )}
+
+        {/*
+          被智能筛选跳过的条数 + 补读入口。
+          **必须一直看得见** —— 一个会静默吞掉内容的功能没人敢开，所以这条
+          比照语音引擎告警的待遇，不塞进设置区里。
+        */}
+        {snap.skippedCount > 0 && (
+          <div className="flex items-center gap-3 rounded-2xl border border-sky-400/30 bg-sky-950/90 px-4 py-2 text-xs text-sky-100 shadow-2xl backdrop-blur">
+            <span className="flex-1">
+              {t('overlay_skippedCount', [String(snap.skippedCount)])}
+            </span>
+            <button
+              type="button"
+              onClick={() => void reader.replaySkipped()}
+              className="shrink-0 rounded-md bg-sky-400/20 px-2 py-1 font-medium text-sky-100 transition hover:bg-sky-400/30"
+            >
+              {t('overlay_replaySkipped')}
+            </button>
           </div>
         )}
 
@@ -362,6 +383,28 @@ export function Overlay({
                   />
                   {t('overlay_skipAds')}
                 </label>
+
+                {settings.smartFilter.enabled && (
+                  <label className="flex items-center gap-1.5">
+                    {t('overlay_filterMode')}
+                    <select
+                      value={settings.smartFilter.mode}
+                      onChange={(e) =>
+                        update({
+                          smartFilter: {
+                            ...settings.smartFilter,
+                            mode: e.target.value as FilterMode,
+                          },
+                        })
+                      }
+                      className="cursor-pointer rounded border border-white/15 bg-slate-900 px-1.5 py-0.5 text-[11px] text-slate-200"
+                    >
+                      <option value="strict">{t('filterMode_strict')}</option>
+                      <option value="balanced">{t('filterMode_balanced')}</option>
+                      <option value="loose">{t('filterMode_loose')}</option>
+                    </select>
+                  </label>
+                )}
 
                 {/*
                   跳过短帖。和上面「跳过推广帖」是同一类偏好，所以放在一起。

@@ -30,6 +30,9 @@ WHAT IT DOES
 • Skips posts shorter than a length you choose — no more hearing "lol" and "+1"
 • Can use a local TTS server you run yourself, so there's no per-character cost and
   the audio never leaves your machine
+• Optional smart filter: an LLM reads each post's context (the post, what it quotes,
+  what it replies to) and decides whether to skip it, read a one-line gist, or read
+  it in full. Off by default; skipped posts can always be replayed
 • Skips the author's name if you'd rather get straight to the content
 • Keyboard shortcuts: Alt+Shift+P to play or pause, Alt+Shift+N for the next post
 

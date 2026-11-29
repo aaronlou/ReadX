@@ -1,4 +1,13 @@
 {
+  "bg_llmDisabled": {
+    "message": "智能筛选没打开"
+  },
+  "bg_llmFailed": {
+    "message": "智能筛选失败了"
+  },
+  "bg_llmNotConfigured": {
+    "message": "还没填 LLM 的 API Key"
+  },
   "bg_notConfigured": {
     "message": "{0} 还没有配置凭据"
   },
@@ -85,6 +94,15 @@
     "message": "ReadX — 用耳朵刷 X",
     "description": "显示在 Chrome 应用商店和工具栏里的扩展名称"
   },
+  "filterMode_balanced": {
+    "message": "平衡"
+  },
+  "filterMode_loose": {
+    "message": "宽松"
+  },
+  "filterMode_strict": {
+    "message": "严格"
+  },
   "options_contextContentScript": {
     "message": "内容脚本"
   },
@@ -103,11 +121,23 @@
   "options_copyReport": {
     "message": "复制报告"
   },
+  "options_filterModeLabel": {
+    "message": "筛选力度"
+  },
   "options_footer": {
     "message": "ReadX 不是 X Corp 的官方产品，与 X Corp 无关联。朗读与翻译都在你的设备上完成，不会上传任何内容。"
   },
   "options_howToTitle": {
     "message": "怎么用"
+  },
+  "options_interestsHelp": {
+    "message": "原样拼进 prompt。写得越具体，判得越准。"
+  },
+  "options_interestsLabel": {
+    "message": "你关心的方向（可选）"
+  },
+  "options_interestsPlaceholder": {
+    "message": "例如：AI 基础设施和 Agent 产品；不关心币圈和纯情绪输出。"
   },
   "options_loading": {
     "message": "加载中…"
@@ -144,6 +174,18 @@
   },
   "options_reportSecureContext": {
     "message": "安全上下文"
+  },
+  "options_smartFilterEnable": {
+    "message": "开启智能筛选"
+  },
+  "options_smartFilterHint": {
+    "message": "让 LLM 逐条判断：跳过、只念要点、还是读全文。"
+  },
+  "options_smartFilterPrivacy": {
+    "message": "默认关闭。开启后，每一条经过的帖子文本都会发给你配置的 LLM —— 不只是你要听的那些。被跳过的随时能在控制条上补读。"
+  },
+  "options_smartFilterTitle": {
+    "message": "智能筛选"
   },
   "options_step1Open": {
     "message": "打开"
@@ -289,6 +331,9 @@
   "overlay_expandButton": {
     "message": "展开"
   },
+  "overlay_filterMode": {
+    "message": "筛选"
+  },
   "overlay_followPostLanguage": {
     "message": "跟随原文"
   },
@@ -361,11 +406,17 @@
   "overlay_readingLanguage": {
     "message": "朗读语言"
   },
+  "overlay_replaySkipped": {
+    "message": "补读"
+  },
   "overlay_skipAds": {
     "message": "跳过推广帖"
   },
   "overlay_skipShort": {
     "message": "跳过短帖"
+  },
+  "overlay_skippedCount": {
+    "message": "已跳过 {0} 条低信息量的帖子"
   },
   "overlay_speechEngine": {
     "message": "语音引擎"
@@ -889,6 +940,9 @@
   "reader_followingScroll": {
     "message": "已跟随你的滚动位置"
   },
+  "reader_gistMode": {
+    "message": "要点"
+  },
   "reader_loadingMore": {
     "message": "正在加载更多帖子…"
   },
@@ -919,6 +973,12 @@
   "reader_paused": {
     "message": "已暂停"
   },
+  "reader_replayDone": {
+    "message": "补读完了"
+  },
+  "reader_replaySkipped": {
+    "message": "补读刚才跳过的"
+  },
   "reader_skipAd": {
     "message": "跳过：推广帖"
   },
@@ -927,6 +987,9 @@
   },
   "reader_skipShort": {
     "message": "跳过一条太短的帖子（短于 {0} 字）…"
+  },
+  "reader_skippedByFilter": {
+    "message": "已跳过（{0}/5 分 · {1}）"
   },
   "reader_translationFailed": {
     "message": "翻译失败，读原文"

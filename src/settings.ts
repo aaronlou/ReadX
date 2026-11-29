@@ -10,6 +10,22 @@ import { DEFAULT_CLOUD_PROVIDER } from './tts/providers';
  */
 export type TtsEngine = 'system' | 'cloud';
 
+/** 智能筛选的档位：决定"什么分该跳过、什么分该读全文" */
+export type FilterMode = 'strict' | 'balanced' | 'loose';
+
+export interface SmartFilterSettings {
+  enabled: boolean;
+  mode: FilterMode;
+  /** 用户自己的关注点，原样拼进 prompt */
+  interests: string;
+  /** 用哪家的 LLM 判定 */
+  llmProvider: string;
+  /** 模型名 */
+  llmModel: string;
+  /** 接口地址（不含 /chat/completions）—— 自建或代理时改这里 */
+  llmBaseUrl: string;
+}
+
 export interface ReadXSettings {
   /** 语速，0.5 ~ 2（系统引擎用） */
   rate: number;
@@ -50,6 +66,14 @@ export interface ReadXSettings {
   readingLang: string;
   /** 是否已经看过首次使用引导（看过之后不再显示） */
   hasSeenIntro: boolean;
+
+  /**
+   * 智能筛选：先让 LLM 判一条帖子值不值得读，再决定跳过 / 只念要点 / 读全文。
+   *
+   * **默认关闭。** 打开之后，**每一条经过的帖子**文本都会发给 LLM ——
+   * 不只是你要听的那条。这是比云端语音更大的让步，必须由用户主动选择。
+   */
+  smartFilter: SmartFilterSettings;
 
   /**
    * 云语音时是否**优先用本地服务**，不可用再回落到选定的服务商。
@@ -117,6 +141,14 @@ export const DEFAULT_SETTINGS: ReadXSettings = {
   voiceOverrides: {},
   readingLang: 'auto',
   hasSeenIntro: false,
+  smartFilter: {
+    enabled: false,
+    mode: 'balanced',
+    interests: '',
+    llmProvider: 'deepseek',
+    llmModel: 'deepseek-chat',
+    llmBaseUrl: 'https://api.deepseek.com',
+  },
   preferLocal: true,
   overlayEnabled: true,
   overlayCollapsed: false,
@@ -149,6 +181,15 @@ interface LegacyFields {
 
 export function migrate(stored: Partial<ReadXSettings>): ReadXSettings {
   const merged: ReadXSettings = { ...DEFAULT_SETTINGS, ...stored };
+
+  /**
+   * 嵌套对象要单独合并。
+   *
+   * `{ ...DEFAULT_SETTINGS, ...stored }` 只是**浅合并** —— 只要用户存过
+   * 一个 `smartFilter`，它就是整体替换，以后往这个对象里加字段，
+   * 老用户的设置里永远缺那个字段，读出来是 undefined 然后一路传下去。
+   */
+  merged.smartFilter = { ...DEFAULT_SETTINGS.smartFilter, ...(stored.smartFilter ?? {}) };
 
   // 引擎名 doubao → cloud，并记住具体是哪家服务商
   if ((merged.ttsEngine as string) === 'doubao') {

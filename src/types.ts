@@ -41,6 +41,13 @@ export interface ReaderSnapshot {
   charIndex: number;
   /** 给用户看的提示（跳过广告、已到底等） */
   message: string;
+  /**
+   * 智能筛选跳过了多少条。
+   *
+   * 必须让用户一直看得见 —— 一个"静默吞掉内容"的功能没人敢开。
+   * 面板上同时给一个「补读」入口。
+   */
+  skippedCount: number;
   /** 非 null 时表示需要用户点一下才能下载语言包 */
   pendingPack: PendingLanguagePack | null;
   /** 语言包下载进度 0~1；null 表示当前没在下载 */
@@ -169,6 +176,18 @@ export interface CloudTtsSynthesizeMessage {
   lang: string;
 }
 
+/** 让 LLM 判一条帖子值不值得读 */
+export interface LlmJudgeMessage {
+  type: 'readx:llm-judge';
+  packet: import('@/context/types').ContextPacket;
+}
+
+export interface LlmJudgeResponse {
+  ok: boolean;
+  judgement?: import('@/context/types').Judgement;
+  error?: string;
+}
+
 export interface CloudTtsSynthesizeResponse {
   ok: boolean;
   /** base64 音频（二进制响应在服务商实现里已就地转换） */
@@ -190,7 +209,8 @@ export type RuntimeMessage =
   | GetStateMessage
   | ProbePageContextsMessage
   | ProbeAllTabsMessage
-  | CloudTtsSynthesizeMessage;
+  | CloudTtsSynthesizeMessage
+  | LlmJudgeMessage;
 
 export interface GetStateResponse {
   ok: boolean;

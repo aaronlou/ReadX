@@ -28,7 +28,11 @@ import {
   collectErrors,
   enableLogging,
   ensureMockServer,
+  ensureMockLlmServer,
   ensureMockTtsServer,
+  mockLlmStats,
+  resetMockLlm,
+  setMockLlmScore,
   mockTtsStats,
   resetMockTts,
   launchWithExtension,
@@ -410,6 +414,87 @@ async function run({ locale, stripLocales }) {
 
     await cdp.eval(clickInOverlay('/stop|停止/i'));
 
+    // ---------- 智能筛选：跳过 / 补读 ----------
+    //
+    // 用假的 LLM 服务把分数压到 1 分，断言：
+    //   1. 判定真的发出去了（假服务收到请求）
+    //   2. 帖子真的被跳过、计数涨起来
+    //   3. 「补读」真的能把它们读回来
+    console.log('  [smart filter]');
+
+    await resetMockLlm();
+    await setMockLlmScore(1);
+
+    await cdp.send('Page.navigate', { url: `chrome-extension://${extId}/options.html` });
+    await waitFor(cdp, 'document.readyState === "complete"', { label: 'options' });
+    await sleep(700);
+    await cdp.eval(`
+      (async () => {
+        const current = (await chrome.storage.sync.get('settings')).settings ?? {};
+        await chrome.storage.sync.set({
+          settings: {
+            ...current,
+            ttsEngine: 'cloud',
+            cloudProvider: 'local',
+            smartFilter: {
+              ...current.smartFilter,
+              enabled: true,
+              llmProvider: 'deepseek',
+              mode: 'balanced',
+              llmBaseUrl: 'http://localhost:8898',
+              llmModel: 'mock',
+            },
+          },
+        });
+        await chrome.storage.local.set({
+          cloudCredentials: {
+            local: { baseUrl: 'http://localhost:8899/v1' },
+            deepseek: { apiKey: 'mock-key' },
+          },
+        });
+        return true;
+      })()
+    `);
+
+    await cdp.send('Page.navigate', { url: MOCK_URL });
+    await waitFor(cdp, 'document.readyState === "complete"', { label: '时间线' });
+    await waitFor(cdp, '!!document.querySelector("readx-overlay")', { timeout: 8000 });
+    await sleep(1200);
+    await cdp.eval(clickInOverlay('/got it|知道了|明白了/i'));
+    await sleep(300);
+    await cdp.eval(clickInOverlay('/play|播放|暂停|pause/i'));
+    await sleep(5000);
+
+    const judgeStats = await mockLlmStats();
+    check(judgeStats.requests > 0, '判定请求真的发给了 LLM', `requests=${judgeStats.requests}`);
+
+    const afterSkip = await cdp.eval(OVERLAY_TEXT);
+    check(
+      /已跳过|Skipped/.test(afterSkip ?? ''),
+      '低分帖子被跳过，并且面板上看得到',
+      (afterSkip ?? '').slice(0, 90),
+    );
+
+    const replayClicked = await cdp.eval(clickInOverlay('/补读|Replay/i'));
+    check(replayClicked === 'clicked', '找到了「补读」按钮', replayClicked);
+
+    // 补读要读完所有排队的帖子，给足时间。
+    // 断言查的是"跳过计数被清空"而不是某句提示文字 ——
+    // 控制条优先显示当前句子，提示文字会被盖住，查文字很脆。
+    let drained = false;
+    for (let i = 0; i < 12; i += 1) {
+      await sleep(1000);
+      const text = await cdp.eval(OVERLAY_TEXT);
+      if (!/已跳过|Skipped/.test(text ?? '')) {
+        drained = true;
+        break;
+      }
+    }
+    const afterReplay = await cdp.eval(OVERLAY_TEXT);
+    check(drained, '补读把跳过的都读完了（跳过计数清零）', (afterReplay ?? '').slice(0, 90));
+
+    await cdp.eval(clickInOverlay('/stop|停止/i'));
+
     // ---------- 2. 选项页 ----------
     await checkPage(cdp, {
       locale,
@@ -522,6 +607,7 @@ async function main() {
 
   const server = await ensureMockServer(ROOT);
   const ttsServer = await ensureMockTtsServer(ROOT);
+  const llmServer = await ensureMockLlmServer(ROOT);
   const only = process.argv[2];
 
   const runs = [
@@ -537,6 +623,7 @@ async function main() {
     rmSync(PROFILE, { recursive: true, force: true });
     await stopMockServer(server);
     await stopMockServer(ttsServer);
+    await stopMockServer(llmServer);
   }
 
   console.log(`\n${failures.length ? '✗' : '✓'} ${checks - failures.length}/${checks} 项通过`);

@@ -6,6 +6,10 @@ import { isSameLanguage, translationPair } from '../translate/languages';
 import type { TranslationProvider } from '../translate/provider';
 import type { TtsProvider } from '../tts/provider';
 import { extractPost, type PostData } from '../x/extract';
+import { buildContextPacket, pushRecent, toRecent } from '../context/packet';
+import { decide, fallbackJudgement } from '../context/decide';
+import { requestJudgement } from '../llm/client';
+import type { ContextPacket, Judgement, RecentPost } from '../context/types';
 import {
   keyOf,
   postAtAnchor,
@@ -68,6 +72,7 @@ const EMPTY_SNAPSHOT: ReaderSnapshot = {
   sentenceCount: 0,
   charIndex: 0,
   message: '',
+  skippedCount: 0,
   pendingPack: null,
   packProgress: null,
   engineWarning: null,
@@ -104,6 +109,13 @@ interface PendingPackState extends PendingLanguagePack {
  * epoch 变了，旧的异步循环在下一个检查点自己退出，不会和新循环抢朗读。
  */
 export class Reader {
+  /** 滚动缓冲：刚才经过的帖子，纯本地，用来给判定提供语境 */
+  private recent: RecentPost[] = [];
+  /** 判定缓存：postId → 判定结果 */
+  private judgements = new Map<string, Judgement>();
+  /** 被智能筛选跳过的帖子，可以一键补读 */
+  private skipped: Array<{ data: PostData; judgement: Judgement; lang: string }> = [];
+
   /** 面板订阅快照 */
   onSnapshot: ((snapshot: ReaderSnapshot) => void) | null = null;
   /** 当前正在读的帖子变了（用于高亮框跟随） */
@@ -311,6 +323,8 @@ export class Reader {
 
       this.setFocus(post);
       const data = extractPost(post);
+      // 先压进滚动缓冲，再判 —— 预取后面几条时，"刚才这几条"才是它们的语境
+      this.recent = pushRecent(this.recent, toRecent(data));
 
       if (data.isAd && this.settings.skipAds) {
         this.patch({ message: t('reader_skipAd') });
@@ -335,15 +349,38 @@ export class Reader {
       const { lang, source } = await detectLanguage(data.text, data.domLang);
       if (this.stale(myEpoch, signal)) return;
 
-      const plan = await this.planSpeech(data, lang, myEpoch, signal);
-      // 语言包没备好 → 已经挂起等用户点按钮；循环到此为止，避免继续往下滚
-      if (!plan) return;
+      // 智能筛选：先判这条值不值得读，再决定跳过 / 只念要点 / 读全文
+      const verdict = await this.screen(data, lang, myEpoch, signal);
+      if (this.stale(myEpoch, signal)) return;
+      if (verdict.kind === 'skip') {
+        this.patch({ message: verdict.note });
+        post = await this.advance(post, myEpoch, signal);
+        continue;
+      }
+
+      let speakLang = lang;
+      let script: string[];
+      let note = '';
+      let translatedFrom: string | null = null;
+
+      if (verdict.kind === 'gist') {
+        // 只念要点：不翻译 —— LLM 已经按朗读语言写好了
+        script = [verdict.text];
+        note = t('reader_gistMode');
+      } else {
+        const plan = await this.planSpeech(data, lang, myEpoch, signal);
+        // 语言包没备好 → 已经挂起等用户点按钮；循环到此为止，避免继续往下滚
+        if (!plan) return;
+        speakLang = plan.lang;
+        translatedFrom = plan.translatedFrom;
+        note = plan.note ?? '';
+        script = this.buildScript(data, plan.lang, plan.text, plan.quotedText);
+      }
 
       // 趁这一条还在读，把后面几条先翻好。不这样做的话，
       // 每条帖子之间都会卡一次翻译延迟，连续听下去就断了。
       this.startPrefetch(post, myEpoch);
 
-      const script = this.buildScript(data, plan.lang, plan.text, plan.quotedText);
       if (!script.length) {
         post = await this.advance(post, myEpoch, signal);
         continue;
@@ -353,16 +390,16 @@ export class Reader {
         state: 'speaking',
         postId: data.id || null,
         author: data.author,
-        lang: plan.lang,
+        lang: speakLang,
         langSource: source,
-        translatedFrom: plan.translatedFrom,
+        translatedFrom,
         sentenceCount: script.length,
         sentenceIndex: 0,
         charIndex: 0,
-        message: plan.note ?? '',
+        message: note,
       });
 
-      const finished = await this.speakAll(script, plan.lang, myEpoch, signal);
+      const finished = await this.speakAll(script, speakLang, myEpoch, signal);
       if (!finished) return;
 
       if (!this.settings.autoAdvance) {
@@ -378,6 +415,138 @@ export class Reader {
       this.setFocus(null);
       this.patch({ state: 'idle', message: t('reader_endOfTimeline') });
     }
+  }
+
+  // ---------------------------------------------------------------- 智能筛选
+
+  /**
+   * 判这条怎么读。
+   *
+   * 返回 `pass` 走原来的完整流程；`gist` 只念一句要点；`skip` 直接跳。
+   */
+  private async screen(
+    data: PostData,
+    lang: string,
+    myEpoch: number,
+    signal: AbortSignal,
+  ): Promise<{ kind: 'pass' } | { kind: 'skip'; note: string } | { kind: 'gist'; text: string }> {
+    const filter = this.settings.smartFilter;
+    if (!filter.enabled || signal.aborted) return { kind: 'pass' };
+
+    const judgement = await this.judgeFor(data, lang);
+    if (signal.aborted || myEpoch !== this.epoch) return { kind: 'pass' };
+
+    const action = decide(judgement.score, filter.mode);
+
+    if (action === 'skip') {
+      this.skipped.push({ data, judgement, lang });
+      // 只留最近 20 条 —— 补读的意义在于"刚才那条"，不是翻旧账
+      if (this.skipped.length > 20) this.skipped.shift();
+      this.patch({ skippedCount: this.skipped.length });
+      return {
+        kind: 'skip',
+        note: t('reader_skippedByFilter', [String(judgement.score), judgement.reason]),
+      };
+    }
+
+    // 要点模式要求真的拿到了要点；拿不到就老实读全文，别念一句空话
+    if (action === 'gist' && judgement.gist.trim()) {
+      return { kind: 'gist', text: judgement.gist.trim() };
+    }
+
+    return { kind: 'pass' };
+  }
+
+  // ---------------------------------------------------------------- 智能筛选
+
+  /** 组装上下文包。gist 的语言跟着朗读语言走。 */
+  private buildPacket(data: PostData, lang: string): ContextPacket {
+    const configured = this.settings.readingLang;
+    const gistLang = configured && configured !== 'auto' ? configured : lang;
+    return buildContextPacket({
+      post: data,
+      recent: this.recent,
+      interests: this.settings.smartFilter.interests,
+      gistLang,
+    });
+  }
+
+  /**
+   * 拿到判定。失败一律兜底成 3 分（读全文）——
+   * 判不出来最多多读一条，静默跳过才是真正的问题。
+   */
+  private async judgeFor(data: PostData, lang: string): Promise<Judgement> {
+    const cached = data.id ? this.judgements.get(data.id) : undefined;
+    if (cached) return cached;
+
+    const judgement =
+      (await requestJudgement(this.buildPacket(data, lang))) ??
+      fallbackJudgement(data.id, 'unavailable');
+
+    if (data.id) {
+      this.judgements.set(data.id, judgement);
+      // 缓存上限：长开的标签页不能无限涨
+      if (this.judgements.size > 200) {
+        const oldest = this.judgements.keys().next().value;
+        if (oldest) this.judgements.delete(oldest);
+      }
+    }
+    return judgement;
+  }
+
+  /** 预取时顺手把后面几条也判了，轮到它们时就不用等 */
+  private judgeAhead(data: PostData, lang: string): void {
+    if (!this.settings.smartFilter.enabled) return;
+    if (!data.id || this.judgements.has(data.id)) return;
+    void this.judgeFor(data, lang).catch(() => {
+      // 判定失败无所谓，真读到时会再试一次，且失败也只是按读全文处理
+    });
+  }
+
+  /**
+   * 把刚才跳过的补读一遍。
+   *
+   * 这是这个功能的**信任基础**：判定会出错，用户必须能找回来。
+   * 补读不翻译、不再判定 —— 用户已经明确说了"我要听"。
+   */
+  async replaySkipped(): Promise<void> {
+    const queue = this.skipped.splice(0);
+    if (!queue.length) return;
+    this.patch({ skippedCount: 0 });
+
+    const myEpoch = ++this.epoch;
+    this.abort?.abort();
+    const controller = new AbortController();
+    this.abort = controller;
+    const { signal } = controller;
+
+    for (const item of queue) {
+      if (signal.aborted || myEpoch !== this.epoch) return;
+
+      const lines = [
+        ...(item.judgement.gist.trim() ? [item.judgement.gist.trim()] : []),
+        ...splitSentences(item.data.text || item.data.quotedText, item.lang),
+      ];
+      if (!lines.length) continue;
+
+      this.setFocus(item.data.element);
+      this.patch({
+        state: 'speaking',
+        postId: item.data.id || null,
+        author: item.data.author,
+        lang: item.lang,
+        sentenceCount: lines.length,
+        sentenceIndex: 0,
+        charIndex: 0,
+        message: t('reader_replaySkipped'),
+      });
+
+      const finished = await this.speakAll(lines, item.lang, myEpoch, signal);
+      if (!finished) return;
+    }
+
+    this.setFocus(null);
+    this.patch({ state: 'idle', message: t('reader_replayDone') });
   }
 
   private async speakAll(
@@ -695,6 +864,9 @@ export class Reader {
 
     const detected = await detectLanguage(data.text, data.domLang);
     if (signal.aborted) return;
+
+    // 判定和翻译并行 —— 它也要几百毫秒，串行就没意义了
+    this.judgeAhead(data, detected.lang);
 
     // 顺序很重要：先翻译，再热音频。因为音频要用**译文**合成，
     // 反过来做的话合成的是原文，真正朗读时缓存键对不上，等于白发一次请求。

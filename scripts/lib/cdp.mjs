@@ -305,3 +305,48 @@ export async function mockTtsStats() {
 export async function resetMockTts() {
   await fetch(`${MOCK_TTS_URL}/__reset`);
 }
+
+// ---------------------------------------------------------------- mock LLM
+
+export const MOCK_LLM_PORT = 8898;
+export const MOCK_LLM_URL = `http://localhost:${MOCK_LLM_PORT}`;
+
+/** 拉起假的 chat/completions 服务（智能筛选的端到端测试用） */
+export async function ensureMockLlmServer(root) {
+  try {
+    if ((await fetch(`${MOCK_LLM_URL}/__stats`)).ok) return null;
+  } catch {
+    /* 没起来 */
+  }
+
+  const server = spawn('node', [join(root, 'scripts', 'mock-llm.mjs')], {
+    stdio: 'ignore',
+    detached: true,
+  });
+
+  for (let i = 0; i < 30; i += 1) {
+    await sleep(200);
+    try {
+      if ((await fetch(`${MOCK_LLM_URL}/__stats`)).ok) return server;
+    } catch {
+      /* 继续等 */
+    }
+  }
+  throw new Error('mock LLM 服务起不来');
+}
+
+export async function mockLlmStats() {
+  return (await fetch(`${MOCK_LLM_URL}/__stats`)).json();
+}
+
+export async function setMockLlmScore(score) {
+  await fetch(`${MOCK_LLM_URL}/__score`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ score }),
+  });
+}
+
+export async function resetMockLlm() {
+  await fetch(`${MOCK_LLM_URL}/__reset`);
+}

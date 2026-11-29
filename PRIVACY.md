@@ -61,6 +61,24 @@ provider to be synthesized into audio:
 | OpenAI | `api.openai.com` | <https://openai.com/policies/privacy-policy> |
 | DeepSeek | `api.deepseek.com` | <https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html> |
 | Local TTS server | `localhost` / `127.0.0.1` | No third party — the request never leaves your machine |
+
+### Smart filter (off by default)
+
+ReadX can ask a language model to judge each post before reading it — skip it, read
+only a one-line gist, or read it in full.
+
+**This is off by default and it is a bigger disclosure than cloud voice.** When you
+turn it on:
+
+- The text of **every post that passes through the timeline** is sent to the model
+  you configured — not only the posts you end up hearing.
+- What is sent: the post text, the quoted post, up to three nearby posts used as
+  context, and the "what you care about" note you wrote. Nothing else.
+- Which model: the same DeepSeek API key you use for voice, or whatever endpoint
+  you point it at in the settings.
+- Skipped posts are kept in memory only, and can be replayed from the control bar.
+
+Turn it off and no text is sent anywhere for filtering.
 | Doubao (ByteDance / Volcengine) | `openspeech.bytedance.com` | <https://www.volcengine.com/docs/6256/64902> |
 
 Your API key for that provider is sent in the request header for authentication.
@@ -131,6 +149,19 @@ ReadX 没有能力把这些读出去，它们存在的唯一目的是记住你�
 | DeepSeek | `api.deepseek.com` |
 | 豆包（字节跳动 / 火山引擎） | `openspeech.bytedance.com` |
 | 本地语音服务 | `localhost` / `127.0.0.1` —— 请求不离开你的机器，没有第三方 |
+
+### 智能筛选（默认关闭）
+
+ReadX 可以让语言模型逐条判断帖子：跳过、只念一句话要点、还是读全文。
+
+**默认关闭，而且这个让步比云语音更大。** 打开之后：
+
+- 时间线上**每一条经过的帖子**文本都会发给你配置的模型 —— 不只是你最后会听到的那些。
+- 发出去的内容：帖子正文、引用帖、最多三条作为语境的邻近帖子，以及你自己写的「关注点」。除此之外没有别的。
+- 用哪家：和语音共用同一个 DeepSeek API Key，或者你在设置里指定的任何接口地址。
+- 被跳过的帖子只存在内存里，随时能在控制条上补读。
+
+关掉它，筛选就不再向任何地方发送文本。
 
 请求头里会带上你为该服务商填的 API Key 用于鉴权，除此之外不发送任何与你有关的信息。
 想完全停止，切回「系统语音」即可 —— 那样什么都不会离开你的机器。

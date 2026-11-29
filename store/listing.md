@@ -67,6 +67,9 @@ WHAT IT DOES
 • Skips posts shorter than a length you choose — no more hearing "lol" and "+1"
 • Can use a local TTS server you run yourself, so there's no per-character cost and
   the audio never leaves your machine
+• Optional smart filter: an LLM reads each post's context (the post, what it quotes,
+  what it replies to) and decides whether to skip it, read a one-line gist, or read
+  it in full. Off by default; skipped posts can always be replayed
 • Skips the author's name if you'd rather get straight to the content
 • Keyboard shortcuts: Alt+Shift+P to play or pause, Alt+Shift+N for the next post
 
@@ -174,6 +177,8 @@ ReadX 会滚动定位到一条帖子，判断它是什么语言，然后朗读�
 • OpenAI —— 一个 Key，配置最简单
 • DeepSeek —— 一个 Key，自动识别每条帖子的语种
 • 你自己在本机跑的 TTS 服务 —— 免费、不限量、音频不出机器；它开着就自动优先用它
+• 可选的智能筛选：让 LLM 读一条帖子的**上下文**（正文、它引用的、它回复的），
+  决定跳过、只念一句要点、还是读全文。默认关闭，跳过的随时能补读
 
 自备 Key 意味着没有中间商：你按服务商的原价直接付费，Key 只存在你自己的设备上。
 

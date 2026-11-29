@@ -3,6 +3,7 @@ import { getProviderCredentials } from '@/credentials';
 import { t } from '@/i18n';
 import type { CldResult } from '@/lang/cld';
 import { getSettings, type ReadXSettings } from '@/settings';
+import { judgeWithDeepSeek } from '@/llm/deepseek';
 import {
   LOCAL_COOLDOWN_MS,
   buildProviderChain,
@@ -13,6 +14,7 @@ import { CloudTtsError, findCloudProvider } from '@/tts/providers';
 import type { CloudTtsSpec } from '@/tts/providers';
 import type {
   CloudTtsSynthesizeResponse,
+  LlmJudgeResponse,
   ProbePageContextsResponse,
   ReaderCommand,
   RuntimeMessage,
@@ -64,6 +66,16 @@ export default defineBackground(() => {
         return true;
       }
 
+      // ---------------------------------------------------------- LLM 判定
+      // 和云语音同理：内容脚本受页面 CORS 约束，请求只能在扩展上下文里发。
+      // 凭据也只在扩展上下文里读取。
+      if (message?.type === 'readx:llm-judge') {
+        handleLlmJudge(message)
+          .then(sendResponse)
+          .catch(() => sendResponse({ ok: false, error: t('bg_llmFailed') }));
+        return true;
+      }
+
       // ---------------------------------------------------------- 云语音合成
       // 只能在这里发请求：内容脚本受页面 CORS 约束，service worker 不受。
       // 凭据也只在扩展上下文里读取，不会进入页面的任何 JS realm。
@@ -85,6 +97,37 @@ export default defineBackground(() => {
     },
   );
 });
+
+/**
+ * 让 LLM 判一条帖子。
+ *
+ * 判定失败一律返回 `ok: false`，由内容脚本按 3 分（读全文）兜底 ——
+ * **判不出来最多多读一条，静默跳过才是真正的问题。**
+ */
+async function handleLlmJudge(
+  message: Extract<RuntimeMessage, { type: 'readx:llm-judge' }>,
+): Promise<LlmJudgeResponse> {
+  const settings = await getSettings();
+  if (!settings.smartFilter.enabled) {
+    return { ok: false, error: t('bg_llmDisabled') };
+  }
+
+  // DeepSeek 的 chat 和 TTS 用同一个 Key —— 用户不用再申请第二家的东西
+  const credentials = await getProviderCredentials(settings.smartFilter.llmProvider || 'deepseek');
+  if (!credentials.apiKey) {
+    return { ok: false, error: t('bg_llmNotConfigured') };
+  }
+
+  const judgement = await judgeWithDeepSeek(message.packet, {
+    apiKey: credentials.apiKey,
+    model: settings.smartFilter.llmModel,
+    baseUrl: settings.smartFilter.llmBaseUrl,
+  });
+
+  // degraded 说明这次判定是兜底出来的（网络失败 / 解析失败），
+  // 内容脚本会照常按 3 分读，但面板上要能看出原因
+  return { ok: true, judgement };
+}
 
 /** 本地服务冷却到什么时候；0 表示没在冷却。纯逻辑在 `@/tts/fallback`。 */
 let localDownUntil = 0;

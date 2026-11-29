@@ -1,4 +1,13 @@
 {
+  "bg_llmDisabled": {
+    "message": "Smart filter is off"
+  },
+  "bg_llmFailed": {
+    "message": "Smart filter failed"
+  },
+  "bg_llmNotConfigured": {
+    "message": "No API key for the LLM yet"
+  },
   "bg_notConfigured": {
     "message": "{0} credentials aren't configured yet"
   },
@@ -85,6 +94,15 @@
     "message": "ReadX — Listen to X",
     "description": "Extension name shown in the Chrome Web Store and toolbar"
   },
+  "filterMode_balanced": {
+    "message": "Balanced"
+  },
+  "filterMode_loose": {
+    "message": "Loose"
+  },
+  "filterMode_strict": {
+    "message": "Strict"
+  },
   "options_contextContentScript": {
     "message": "Content script"
   },
@@ -103,11 +121,23 @@
   "options_copyReport": {
     "message": "Copy report"
   },
+  "options_filterModeLabel": {
+    "message": "How aggressive"
+  },
   "options_footer": {
     "message": "ReadX isn't an official X Corp product and isn't affiliated with X Corp. Reading and translation both happen on your device — nothing is uploaded."
   },
   "options_howToTitle": {
     "message": "How to use"
+  },
+  "options_interestsHelp": {
+    "message": "Feeds straight into the prompt. The more specific, the better the judgement."
+  },
+  "options_interestsLabel": {
+    "message": "What you care about (optional)"
+  },
+  "options_interestsPlaceholder": {
+    "message": "e.g. AI infra and agent products; not interested in crypto or pure sentiment."
   },
   "options_loading": {
     "message": "Loading…"
@@ -144,6 +174,18 @@
   },
   "options_reportSecureContext": {
     "message": "Secure context"
+  },
+  "options_smartFilterEnable": {
+    "message": "Turn on smart filter"
+  },
+  "options_smartFilterHint": {
+    "message": "Let an LLM decide, post by post, whether to skip it, read only the gist, or read it all."
+  },
+  "options_smartFilterPrivacy": {
+    "message": "Off by default. When on, the text of every post that passes through — not just the ones you hear — is sent to the LLM you configured. Skipped posts can always be replayed from the control bar."
+  },
+  "options_smartFilterTitle": {
+    "message": "Smart filter"
   },
   "options_step1Open": {
     "message": "Open"
@@ -289,6 +331,9 @@
   "overlay_expandButton": {
     "message": "Expand"
   },
+  "overlay_filterMode": {
+    "message": "Filter"
+  },
   "overlay_followPostLanguage": {
     "message": "Match each post"
   },
@@ -361,11 +406,17 @@
   "overlay_readingLanguage": {
     "message": "Reading language"
   },
+  "overlay_replaySkipped": {
+    "message": "Replay"
+  },
   "overlay_skipAds": {
     "message": "Skip promoted posts"
   },
   "overlay_skipShort": {
     "message": "Skip short posts"
+  },
+  "overlay_skippedCount": {
+    "message": "Skipped {0} low-value post(s)"
   },
   "overlay_speechEngine": {
     "message": "Speech engine"
@@ -889,6 +940,9 @@
   "reader_followingScroll": {
     "message": "Following your scroll position"
   },
+  "reader_gistMode": {
+    "message": "Gist"
+  },
   "reader_loadingMore": {
     "message": "Loading more posts…"
   },
@@ -919,6 +973,12 @@
   "reader_paused": {
     "message": "Paused"
   },
+  "reader_replayDone": {
+    "message": "Done replaying"
+  },
+  "reader_replaySkipped": {
+    "message": "Replaying what was skipped"
+  },
   "reader_skipAd": {
     "message": "Skipped: promoted post"
   },
@@ -927,6 +987,9 @@
   },
   "reader_skipShort": {
     "message": "Skipping a short post (under {0})…"
+  },
+  "reader_skippedByFilter": {
+    "message": "Skipped ({0}/5 · {1})"
   },
   "reader_translationFailed": {
     "message": "Translation failed — reading the original"
