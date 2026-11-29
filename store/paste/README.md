@@ -1,4 +1,4 @@
-# 发布 0.2.0 操作单
+# 发布 0.2.1 操作单
 
 **我无法代你操作开发者后台**（那需要你的 Google 账号登录）。这份单子把
 「点哪里、粘什么、传哪个文件」全部写死，照着做即可。
@@ -12,7 +12,7 @@
 
 | 用途 | 文件 |
 | --- | --- |
-| **新版本包** | `.output/readx-0.2.0-chrome.zip` |
+| **新版本包** | `.output/readx-0.2.1-chrome.zip` |
 | Description（英文） | [`description.en.txt`](description.en.txt) |
 | Description（中文） | [`description.zh.txt`](description.zh.txt) |
 | 截图（英文，3 张） | `../screenshots/en/01-intro.png` → `02-reading` → `03-settings` |
@@ -27,8 +27,8 @@
 1. 打开 <https://chrome.google.com/webstore/devconsole> → 点开 ReadX
    （ID：`ecdjljbkaajlidofofjlopbcaigheeni`）
 2. 进 **Package** 标签页
-3. 点 **Upload new package**，选 `.output/readx-0.2.0-chrome.zip`
-4. 等它解析完，确认页面上显示的版本是 **0.2.0**
+3. 点 **Upload new package**，选 `.output/readx-0.2.1-chrome.zip`
+4. 等它解析完，确认页面上显示的版本是 **0.2.1**
 
 > 如果报「版本号必须大于线上版本」，说明你选错文件了 ——
 > 检查一下是不是 `.output` 里还有别的 zip。正常情况下只有这一个。
@@ -83,7 +83,7 @@
 **审核期间**：线上仍是旧版本，用户不受影响。看得到的是旧描述和旧截图 ——
 这是正常的，描述和截图会和新包一起生效。
 
-**通过之后**：商店会把版本更新到 0.2.0。老用户会在 Chrome 里收到更新提示
+**通过之后**：商店会把版本更新到 0.2.1。老用户会在 Chrome 里收到更新提示
 （通常几小时内）。
 
 **建议通过后验一次**：从商店重新安装一遍，确认：
@@ -108,6 +108,7 @@
 | 🐛 | 「连不上」的提示原来只说「检查网络」，现在同时提到「或还没授权该域名」 —— DeepSeek 允许跨源、OpenAI 不允许，两种原因的表现一模一样 |
 | 🆕 | **本地优先** —— 本机 TTS 服务在跑就自动用它（免费、不限量、不出机器）；没在跑才回落到选定的在线服务商。可在设置页关掉 |
 | 🆕 | **智能筛选** —— LLM 看上下文判断：跳过 / 只念要点 / 读全文。三档力度，跳过的可补读。默认关闭 |
+| 🐛 | 被「Show more」折起来的长帖之前只能读到前半截，还会把「Show more」念出来 —— 现在读之前会先展开 |
 | 📝 | 商店描述补了本地服务这一条 |
 
 ---

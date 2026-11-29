@@ -6,6 +6,7 @@ import { isSameLanguage, translationPair } from '../translate/languages';
 import type { TranslationProvider } from '../translate/provider';
 import type { TtsProvider } from '../tts/provider';
 import { extractPost, type PostData } from '../x/extract';
+import { expandPost } from '../x/expand';
 import { buildContextPacket, pushRecent, toRecent } from '../context/packet';
 import { decide, fallbackJudgement } from '../context/decide';
 import { requestJudgement } from '../llm/client';
@@ -322,6 +323,13 @@ export class Reader {
       if (this.stale(myEpoch, signal)) return;
 
       this.setFocus(post);
+
+      // 长帖在时间线里只显示前半截，末尾挂一个「Show more」。
+      // 不展开的话读到的是半句话，而且还会把「Show more」念出来。
+      const expanded = await expandPost(post, { signal });
+      if (this.stale(myEpoch, signal)) return;
+      post = expanded.post;
+
       const data = extractPost(post);
       // 先压进滚动缓冲，再判 —— 预取后面几条时，"刚才这几条"才是它们的语境
       this.recent = pushRecent(this.recent, toRecent(data));

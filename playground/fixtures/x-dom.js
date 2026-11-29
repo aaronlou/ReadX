@@ -137,8 +137,13 @@ export function renderPost(post) {
 
   const mediaMarkup = post.mediaOnly ? '<div data-testid="tweetPhoto"></div>' : '';
 
+  // 折叠的长帖：正文后面挂一个「Show more」，点了才展开 —— 复刻 X 的行为
+  const showMoreMarkup = post.truncated
+    ? '<div role="button" data-testid="tweet-text-show-more-link">Show more</div>'
+    : '';
+
   const textMarkup = post.text
-    ? `<div data-testid="tweetText"${post.lang ? ` lang="${post.lang}"` : ''}>${esc(post.text)}${emojiMarkup}</div>`
+    ? `<div data-testid="tweetText"${post.lang ? ` lang="${post.lang}"` : ''}>${esc(post.text)}${emojiMarkup}${showMoreMarkup}</div>`
     : '';
 
   article.innerHTML = `
@@ -157,6 +162,15 @@ export function renderPost(post) {
         </a>
       </div>
     </div>`;
+
+  // 复刻 X 的展开行为：点一下把正文换成长文本
+  if (post.truncated) {
+    const button = article.querySelector('[data-testid="tweet-text-show-more-link"]');
+    button?.addEventListener('click', () => {
+      const text = article.querySelector('[data-testid="tweetText"]');
+      if (text) text.textContent = post.fullText ?? post.text;
+    });
+  }
 
   return article;
 }

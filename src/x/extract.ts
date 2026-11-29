@@ -36,6 +36,8 @@ const SKIP_TESTIDS = new Set([
   'videoPlayer',
   'card.wrapper',
   'tweetText', // 嵌套的引用帖正文，由外层单独抽取
+  // 「Show more」是个按钮，不是正文 —— 不跳过的话会把它念出来
+  'tweet-text-show-more-link',
 ]);
 
 /**

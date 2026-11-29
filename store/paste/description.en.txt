@@ -27,6 +27,7 @@ WHAT IT DOES
 • Scrolls to the next post automatically, so the reading never stops
 • Stops the moment you scroll yourself — it never fights you for the page
 • Skips promoted posts and posts with no text
+• Long posts are expanded before reading, so you never hear a truncated sentence
 • Skips posts shorter than a length you choose — no more hearing "lol" and "+1"
 • Can use a local TTS server you run yourself, so there's no per-character cost and
   the audio never leaves your machine
