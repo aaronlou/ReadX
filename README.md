@@ -28,6 +28,18 @@
   回落几乎无感（本机连接会被立刻拒绝）。
   音色 ID 对着真跑起来的 Kokoro-FastAPI 核过
 
+  **中文更自然的话推荐 Qwen3-TTS**（Apple Silicon 上走 MLX）：
+
+  ```bash
+  pip install mlx-tts-server
+  mlx-tts serve mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit --port 8000
+  ```
+
+  然后设置页「服务地址」填 `http://127.0.0.1:8000/v1`，「音色名」填
+  `vivian` / `serena` / `uncle_fu` 之一（共 9 个内置音色）。
+  它还支持用 `instruct` 参数指定语气，比 Kokoro 的固定播音腔自然得多。
+  换服务只需改这两项，Kokoro 不用卸。
+
 ### 翻译用的是什么
 
 Chrome 138+ 内置的**设备端** Translator API：免费、离线、**模型下载之后内容完全不出本机**。

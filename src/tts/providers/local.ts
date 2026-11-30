@@ -106,6 +106,15 @@ export const localSpec: CloudTtsSpec = {
       placeholder: DEFAULT_MODEL,
       help: t('provider_local_credModelHelp'),
     },
+    {
+      // 各家的音色名互不相通：Kokoro 是 af_heart，Qwen3-TTS 是 vivian，
+      // 而下面的选择器只能列一套。留空用选择器，填了就以这里为准 ——
+      // 这样换任何一个自建服务都不需要改代码。
+      key: 'voice',
+      label: t('provider_local_credVoiceLabel'),
+      placeholder: t('provider_local_credVoicePlaceholder'),
+      help: t('provider_local_credVoiceHelp'),
+    },
   ],
   pickerLangs: [
     { code: 'zh', label: t('provider_local_langZh') },
@@ -143,6 +152,8 @@ async function synthesizeLocal(request: SynthesizeRequest): Promise<SynthesizeRe
 
   const baseUrl = normalizeBaseUrl(request.credentials.baseUrl);
   const model = request.credentials.model?.trim() || DEFAULT_MODEL;
+  // 自定义音色 > 选择器里选的
+  const voice = request.credentials.voice?.trim() || request.voice;
 
   const body: Record<string, unknown> = {
     model,
@@ -153,8 +164,8 @@ async function synthesizeLocal(request: SynthesizeRequest): Promise<SynthesizeRe
   };
   // `default` 表示不指定 —— 服务端会用自己的默认音色。
   // 硬塞一个服务端不认识的音色名只会换来一个 400。
-  if (request.voice && request.voice !== SERVER_DEFAULT_VOICE) {
-    body.voice = request.voice;
+  if (voice && voice !== SERVER_DEFAULT_VOICE) {
+    body.voice = voice;
   }
 
   let response: Response;

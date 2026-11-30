@@ -766,6 +766,15 @@
   "provider_local_credModelLabel": {
     "message": "模型名"
   },
+  "provider_local_credVoiceHelp": {
+    "message": "各家音色命名不一样：Kokoro 是 af_heart，Qwen3-TTS 是 vivian。填这里可以覆盖下面的选择器。"
+  },
+  "provider_local_credVoiceLabel": {
+    "message": "音色名（可选）"
+  },
+  "provider_local_credVoicePlaceholder": {
+    "message": "留空就用下面的选择器"
+  },
   "provider_local_errEmptyAudio": {
     "message": "本地语音服务返回了空音频"
   },

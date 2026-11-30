@@ -57,3 +57,8 @@ web-ext.config.ts
 .diag-ext/
 .verify-profile/
 .verify-ext/
+
+# 本地 TTS 实验环境 —— 体积很大（venv 几百 MB、模型缓存约 2GB），绝不进仓库
+.venv-tts/
+.hf-cache/
+.uv-cache/

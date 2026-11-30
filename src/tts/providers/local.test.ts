@@ -212,4 +212,18 @@ describe('429 的两种含义必须分开', () => {
       en('provider_common_errBodyTruncated', [en('provider_local_name')]),
     );
   });
+
+  it('自定义音色名能覆盖选择器 —— 各家的音色 ID 互不相通', async () => {
+    // Kokoro 用 af_heart，Qwen3-TTS 用 vivian。选择器只能列一套，
+    // 换服务就靠这个字段把音色名带过去。
+    installFetch({});
+    await localSpec.synthesize(request({ voice: 'af_heart', credentials: { voice: 'vivian' } }));
+    expect(captured?.body.voice).toBe('vivian');
+  });
+
+  it('自定义音色留空时仍然用选择器里的', async () => {
+    installFetch({});
+    await localSpec.synthesize(request({ voice: 'af_heart', credentials: { voice: '   ' } }));
+    expect(captured?.body.voice).toBe('af_heart');
+  });
 });

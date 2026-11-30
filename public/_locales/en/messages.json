@@ -766,6 +766,15 @@
   "provider_local_credModelLabel": {
     "message": "Model name"
   },
+  "provider_local_credVoiceHelp": {
+    "message": "Each server names its voices differently — Kokoro uses af_heart, Qwen3-TTS uses vivian. Fill this in to override the picker."
+  },
+  "provider_local_credVoiceLabel": {
+    "message": "Voice name (optional)"
+  },
+  "provider_local_credVoicePlaceholder": {
+    "message": "leave blank to use the picker below"
+  },
   "provider_local_errEmptyAudio": {
     "message": "The local TTS server returned empty audio"
   },

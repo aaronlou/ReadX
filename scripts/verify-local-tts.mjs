@@ -85,10 +85,16 @@ async function main() {
   const base = BASE_URL.replace(/\/+$/, '');
   let voices = [];
   try {
-    const response = await fetch(`${base}/audio/voices`);
-    if (response.ok) {
-      const data = await response.json();
-      voices = (data.voices ?? []).map((v) => v.id ?? v);
+    // 两家的路径不一样：Kokoro 是 /audio/voices，Qwen3-TTS 是
+    // /audio/speech/voices。都试一遍，查不到就算了（不影响验证）。
+    for (const path of ['/audio/voices', '/audio/speech/voices']) {
+      const response = await fetch(`${base}${path}`).catch(() => null);
+      if (!response?.ok) continue;
+      const data = await response.json().catch(() => null);
+      if (data?.voices) {
+        voices = data.voices.map((v) => v.id ?? v);
+        break;
+      }
     }
   } catch {
     console.error(`连不上 ${base} —— 服务启动了吗？`);
