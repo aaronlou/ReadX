@@ -1177,6 +1177,15 @@
   "tts_preferLocalHint": {
     "message": "本地服务不花钱，音频也不出你的机器。它没在跑时会自动回落到上面选的服务商。"
   },
+  "tts_presetApplied": {
+    "message": "已套用：{0}"
+  },
+  "tts_presetLabel": {
+    "message": "一键预设"
+  },
+  "tts_presetUnstable": {
+    "message": "不稳"
+  },
   "tts_preview": {
     "message": "试听"
   },

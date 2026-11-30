@@ -1177,6 +1177,15 @@
   "tts_preferLocalHint": {
     "message": "A local server costs nothing and never sends audio off your machine. If it is not running, ReadX falls back to the provider above automatically."
   },
+  "tts_presetApplied": {
+    "message": "Applied: {0}"
+  },
+  "tts_presetLabel": {
+    "message": "One-click presets"
+  },
+  "tts_presetUnstable": {
+    "message": "unstable"
+  },
   "tts_preview": {
     "message": "Preview"
   },

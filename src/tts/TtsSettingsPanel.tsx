@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { browser } from '#imports';
 import { getProviderCredentials, maskSecret, setProviderCredentials } from '@/credentials';
+import { LOCAL_PRESETS, type LocalPreset } from '@/tts/providers/localPresets';
 import { t } from '@/i18n';
 import type { ReadXSettings } from '@/settings';
 import type { CloudTtsSynthesizeResponse } from '@/types';
@@ -81,6 +82,19 @@ export function TtsSettingsPanel({
     setDraft(next);
     setStatus(t('tts_credentialsSaved'));
   }, [draft, selected.id]);
+
+  /** 一键套用预设：填三个字段 + 直接保存，不用再点「保存」 */
+  const applyPreset = useCallback(
+    async (preset: LocalPreset) => {
+      const next = { ...draft, baseUrl: preset.baseUrl, model: preset.model, voice: preset.voice };
+      setDraft(next);
+      await setProviderCredentials(selected.id, next);
+      const savedNext = await getProviderCredentials(selected.id);
+      setSaved(savedNext);
+      setStatus(t('tts_presetApplied', [preset.label]));
+    },
+    [draft, selected.id],
+  );
 
   const test = useCallback(async () => {
     setBusy(true);
@@ -216,6 +230,40 @@ export function TtsSettingsPanel({
           <Code>storage.local</Code>
           {t('tts_storageAfter')}
         </p>
+
+        {/*
+          一键预设。
+          本地服务要填三项（地址 / 模型 / 音色），而每家的命名规则完全不同 ——
+          让用户自己查三个值是没道理的。点一下直接填好并保存。
+        */}
+        {selected.id === 'local' && (
+          <div className="mt-2">
+            <div className="text-[11px] text-slate-400">{t('tts_presetLabel')}</div>
+            <div className="mt-1.5 grid gap-1.5 sm:grid-cols-3">
+              {LOCAL_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => void applyPreset(preset)}
+                  title={preset.note}
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-left transition hover:border-emerald-400/40 hover:bg-emerald-400/10"
+                >
+                  <span className="flex items-center gap-1 text-xs font-medium text-slate-200">
+                    {preset.label}
+                    {preset.unstable && (
+                      <span className="rounded bg-amber-400/20 px-1 text-[10px] text-amber-200">
+                        {t('tts_presetUnstable')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">
+                    {preset.note}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-2 space-y-2">
           {selected.credentials.map((field) => (

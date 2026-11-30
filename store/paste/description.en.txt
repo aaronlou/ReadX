@@ -30,7 +30,8 @@ WHAT IT DOES
 • Long posts are expanded before reading, so you never hear a truncated sentence
 • Skips posts shorter than a length you choose — no more hearing "lol" and "+1"
 • Can use a local TTS server you run yourself, so there's no per-character cost and
-  the audio never leaves your machine
+  the audio never leaves your machine — with one-click presets for Kokoro,
+  Qwen3-TTS and VoxCPM
 • Optional smart filter: an LLM reads each post's context (the post, what it quotes,
   what it replies to) and decides whether to skip it, read a one-line gist, or read
   it in full. Off by default; skipped posts can always be replayed

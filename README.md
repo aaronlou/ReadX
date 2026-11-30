@@ -28,6 +28,9 @@
   回落几乎无感（本机连接会被立刻拒绝）。
   音色 ID 对着真跑起来的 Kokoro-FastAPI 核过
 
+  **设置页有一键预设**（Kokoro / Qwen3-TTS / VoxCPM 1.5）—— 点一下自动填好
+  地址、模型名、音色，不用自己查。
+
   **中文更自然的话推荐 Qwen3-TTS**（Apple Silicon 上走 MLX）：
 
   ```bash
