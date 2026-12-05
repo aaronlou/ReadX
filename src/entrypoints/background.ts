@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import type { CldResult } from '@/lang/cld';
 import { getSettings, type ReadXSettings } from '@/settings';
 import { judgeWithDeepSeek } from '@/llm/deepseek';
+import { shortenModel } from '@/tts/modelLabel';
 import {
   LOCAL_COOLDOWN_MS,
   buildProviderChain,
@@ -15,6 +16,7 @@ import type { CloudTtsSpec } from '@/tts/providers';
 import type {
   CloudTtsSynthesizeResponse,
   LlmJudgeResponse,
+  TtsStatusResponse,
   ProbePageContextsResponse,
   ReaderCommand,
   RuntimeMessage,
@@ -63,6 +65,16 @@ export default defineBackground(() => {
         probeAllTabs()
           .then(sendResponse)
           .catch(() => sendResponse([]));
+        return true;
+      }
+
+      // ---------------------------------------------------------- 语音状态
+      // 控制条要显示"当前实际用的是哪家/哪个模型"。
+      // **只回模型名这一个非敏感字段** —— Key 绝不离开扩展上下文。
+      if (message?.type === 'readx:tts-status') {
+        handleTtsStatus()
+          .then(sendResponse)
+          .catch(() => sendResponse({ ok: false, label: '', engine: 'system' }));
         return true;
       }
 
@@ -127,6 +139,30 @@ async function handleLlmJudge(
   // degraded 说明这次判定是兜底出来的（网络失败 / 解析失败），
   // 内容脚本会照常按 3 分读，但面板上要能看出原因
   return { ok: true, judgement };
+}
+
+/**
+ * 当前实际在用哪个语音。
+ *
+ * **只读 `credentials.model` 这一个非敏感字段** —— API Key 绝不带出扩展上下文。
+ */
+async function handleTtsStatus(): Promise<TtsStatusResponse> {
+  const settings = await getSettings();
+  if (settings.ttsEngine !== 'cloud') {
+    return { ok: true, engine: 'system', label: t('tts_systemVoice') };
+  }
+
+  const spec = findCloudProvider(settings.cloudProvider);
+  if (!spec) return { ok: true, engine: 'system', label: t('tts_systemVoice') };
+
+  const credentials = await getProviderCredentials(spec.id);
+  const model = shortenModel(credentials.model ?? '');
+  return {
+    ok: true,
+    engine: 'cloud',
+    // 模型名是「区分 1.7B-bf16 和 0.6B-4bit」的关键，不显示等于没显示
+    label: model ? `${spec.name} · ${model}` : spec.name,
+  };
 }
 
 /** 本地服务冷却到什么时候；0 表示没在冷却。纯逻辑在 `@/tts/fallback`。 */

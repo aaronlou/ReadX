@@ -48,6 +48,13 @@ export interface ReaderSnapshot {
    * 面板上同时给一个「补读」入口。
    */
   skippedCount: number;
+  /**
+   * 当前实际在用的语音（"系统语音" / "Qwen3-TTS 1.7B bf16"）。
+   *
+   * 用户要能一眼看出调用有没有跑偏 —— 比如明明设了 Qwen 却在用 Kokoro，
+   * 或者悄悄降级回了系统语音，不显示就完全看不出来。
+   */
+  engineLabel: string;
   /** 非 null 时表示需要用户点一下才能下载语言包 */
   pendingPack: PendingLanguagePack | null;
   /** 语言包下载进度 0~1；null 表示当前没在下载 */
@@ -176,6 +183,19 @@ export interface CloudTtsSynthesizeMessage {
   lang: string;
 }
 
+/** 问 main thread 现在实际用的是哪家语音（不返回任何凭据） */
+export interface TtsStatusMessage {
+  type: 'readx:tts-status';
+}
+
+export interface TtsStatusResponse {
+  ok: boolean;
+  /** 形如 "系统语音" 或 "Qwen3-TTS 1.7B bf16" —— 直接显示，不用再拼 */
+  label: string;
+  /** 用来给徽标上色：system 是灰色，cloud 是绿色 */
+  engine: 'system' | 'cloud';
+}
+
 /** 让 LLM 判一条帖子值不值得读 */
 export interface LlmJudgeMessage {
   type: 'readx:llm-judge';
@@ -210,7 +230,8 @@ export type RuntimeMessage =
   | ProbePageContextsMessage
   | ProbeAllTabsMessage
   | CloudTtsSynthesizeMessage
-  | LlmJudgeMessage;
+  | LlmJudgeMessage
+  | TtsStatusMessage;
 
 export interface GetStateResponse {
   ok: boolean;

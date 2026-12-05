@@ -74,6 +74,7 @@ const EMPTY_SNAPSHOT: ReaderSnapshot = {
   charIndex: 0,
   message: '',
   skippedCount: 0,
+  engineLabel: '',
   pendingPack: null,
   packProgress: null,
   engineWarning: null,
@@ -292,6 +293,11 @@ export class Reader {
    * 「启用了云语音却听到机器音」必须一直看得见，用户才知道要去设置页看。
    * 传 null 清除。
    */
+  /** 当前在用的语音变了（设置改动 / 启动时同步一次） */
+  setEngineLabel(label: string): void {
+    if (this.snapshot.engineLabel !== label) this.patch({ engineLabel: label });
+  }
+
   setEngineWarning(message: string | null): void {
     this.patch({ engineWarning: message });
   }

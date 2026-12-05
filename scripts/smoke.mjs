@@ -325,7 +325,12 @@ async function run({ locale, stripLocales }) {
           settings: { ...current, ttsEngine: 'cloud', cloudProvider: 'local' },
         });
         await chrome.storage.local.set({
-          cloudCredentials: { local: { baseUrl: 'http://localhost:8899/v1' } },
+          cloudCredentials: {
+            local: {
+              baseUrl: 'http://localhost:8899/v1',
+              model: 'mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16',
+            },
+          },
         });
         return true;
       })()
@@ -358,6 +363,13 @@ async function run({ locale, stripLocales }) {
       /speaking|reading|朗读|正在读/i.test(speakingNow ?? ''),
       '拿到音频后进入了朗读状态',
       (speakingNow ?? '').slice(0, 80),
+    );
+
+    // 控制条要能看出实际用的是哪个模型 —— 不然调用跑偏了完全发现不了
+    check(
+      /Qwen3-TTS 1\.7B bf16/i.test(speakingNow ?? ''),
+      '控制条显示了当前模型（Qwen3-TTS 1.7B bf16）',
+      (speakingNow ?? '').slice(0, 100),
     );
 
     // ---------- 回落链：选了 DeepSeek，但本地在跑 → 应该走本地 ----------

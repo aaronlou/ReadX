@@ -228,6 +228,24 @@ export function Overlay({
               )
             )}
 
+            {/*
+              当前实际在用的语音。
+              用户要能一眼看出调用有没有跑偏 —— 设了 Qwen 却在用 Kokoro、
+              或者悄悄降级回系统语音，不显示就完全看不出来。
+            */}
+            {snap.engineLabel && (
+              <span
+                title={snap.engineLabel}
+                className={`max-w-[170px] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
+                  settings.ttsEngine === 'cloud'
+                    ? 'bg-emerald-400/15 text-emerald-300'
+                    : 'bg-white/10 text-slate-400'
+                }`}
+              >
+                {snap.engineLabel}
+              </span>
+            )}
+
             <div className="min-w-0 flex-1 truncate text-sm">
               {snap.author && <span className="font-semibold">{snap.author}</span>}
               {snap.author && progress && <span className="text-slate-500"> · </span>}

@@ -9,7 +9,7 @@ import { ChromeTranslatorProvider } from '@/translate/chromeTranslator';
 import { CloudTtsProvider } from '@/tts/cloudTts';
 import { TtsEngineSwitch } from '@/tts/engineSwitch';
 import { WebSpeechProvider } from '@/tts/webSpeech';
-import type { ReaderCommand, RuntimeMessage } from '@/types';
+import type {ReaderCommand, RuntimeMessage, TtsStatusResponse } from '@/types';
 import { Overlay } from './Overlay';
 import './style.css';
 
@@ -41,6 +41,19 @@ export default defineContentScript({
     // 设备端翻译：需要用户手势才能下载语言包，所以只在这里实例化，由 UI 触发 prepare
     const reader = new Reader(tts, new ChromeTranslatorProvider(), settings);
 
+    // 控制条上显示"当前用的是哪家/哪个模型" —— 不然跑偏了完全看不出来
+    const syncEngineLabel = async () => {
+      try {
+        const status = (await browser.runtime.sendMessage({
+          type: 'readx:tts-status',
+        })) as TtsStatusResponse | undefined;
+        if (status?.label) reader.setEngineLabel(status.label);
+      } catch {
+        // 拿不到就不显示，不影响朗读
+      }
+    };
+    void syncEngineLabel();
+
     tts.onError = (message, hint) => {
       console.warn('[ReadX]', t('content_speechEngine'), message, hint ?? '');
       const text = hint ? `${message} · ${hint}` : message;
@@ -61,6 +74,7 @@ export default defineContentScript({
       reader.setEngineWarning(null);
       tts.onSettingsChanged();
       reader.setSettings(next);
+      void syncEngineLabel();
     });
 
     // 页面卸载时释放缓存里的音频 object URL
