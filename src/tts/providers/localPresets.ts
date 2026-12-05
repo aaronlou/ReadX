@@ -38,10 +38,20 @@ export const LOCAL_PRESETS: LocalPreset[] = [
   {
     id: 'qwen3-tts',
     label: 'Qwen3-TTS',
-    baseUrl: 'http://127.0.0.1:8000/v1',
-    model: 'qwen3-tts',
+    /*
+     * 走 `mlx_audio.server`（端口 8001）—— 它按请求里的 `model` 选模型，
+     * 所以换模型不用重启服务，预设才有意义。
+     *
+     * 用 **1.7B-bf16 全精度**：实测实时因子 0.31x（比实时快 3 倍），
+     * 而官方 PyTorch 版在 M 系列上要 1.44x（比实时慢）。同样权重、
+     * 同样精度，MLX 快 4.6 倍。
+     *
+     * 内存紧张的话换成 `...0.6B-CustomVoice-bf16`（实时因子 0.25x）。
+     */
+    baseUrl: 'http://127.0.0.1:8001/v1',
+    model: 'mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16',
     voice: 'vivian',
-    note: '中文最稳（实测时长极差 3.5s），9 个内置音色',
+    note: '中文最自然；全精度 bf16，比实时快 3 倍',
   },
   {
     id: 'voxcpm',

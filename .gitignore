@@ -62,3 +62,6 @@ web-ext.config.ts
 .venv-tts/
 .hf-cache/
 .uv-cache/
+
+# 官方 qwen-tts 的独立环境（torch 很大）
+.venv-qwen/

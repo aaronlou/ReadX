@@ -34,14 +34,23 @@
   **中文更自然的话推荐 Qwen3-TTS**（Apple Silicon 上走 MLX）：
 
   ```bash
-  pip install mlx-tts-server
-  mlx-tts serve mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit --port 8000
+  pip install mlx-audio
+  python -m mlx_audio.server --host 127.0.0.1 --port 8001
   ```
 
-  然后设置页「服务地址」填 `http://127.0.0.1:8000/v1`，「音色名」填
-  `vivian` / `serena` / `uncle_fu` 之一（共 9 个内置音色）。
-  它还支持用 `instruct` 参数指定语气，比 Kokoro 的固定播音腔自然得多。
-  换服务只需改这两项，Kokoro 不用卸。
+  这个服务按请求里的 `model` 选模型，所以换模型不用重启：
+  Qwen3-TTS 和 VoxCPM 都走同一个 8001。
+
+  > ⚠️ **不要用官方的 `qwen-tts` PyTorch 包**。实测（M4 Max / 36GB）：
+  > - `device_map="mps"` + `float16` **直接崩**：`probability tensor contains inf/nan`
+  > - 换成 `bfloat16` 能跑，但实时因子 **1.44x**（比实时还慢）
+  > - 而且官方包**没有 HTTP 服务**，只有 Gradio demo
+  >
+  > 同样的权重走 MLX（bf16）实时因子是 **0.31x** —— 快 4.6 倍，还能直接用。
+
+  设置页有「Qwen3-TTS」一键预设：地址 `http://127.0.0.1:8001/v1`、
+  模型 `Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16`、音色 `vivian`。
+  9 个内置音色，支持 `instruct` 参数用自然语言指定语气。
 
 ### 翻译用的是什么
 
