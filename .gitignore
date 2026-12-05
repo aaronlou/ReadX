@@ -65,3 +65,6 @@ web-ext.config.ts
 
 # 官方 qwen-tts 的独立环境（torch 很大）
 .venv-qwen/
+
+# 用户自己建的 Python 环境（可能含 torch/模型，几百 MB ~ 几 GB）
+venv/

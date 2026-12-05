@@ -2,7 +2,7 @@
   "name": "readx",
   "description": "ReadX — 在 X (Twitter) 上自动滚动定位帖子，并按帖子语言自动朗读",
   "private": true,
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -20,7 +20,8 @@
     "mock:tts": "node scripts/mock-tts.mjs",
     "verify:local-tts": "node scripts/verify-local-tts.mjs",
     "build:screenshot": "wxt build -m screenshot",
-    "mock:llm": "node scripts/mock-llm.mjs"
+    "mock:llm": "node scripts/mock-llm.mjs",
+    "setup:tts": "bash scripts/setup-local-tts.sh"
   },
   "dependencies": {
     "react": "^19.2.4",

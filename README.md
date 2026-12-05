@@ -34,9 +34,20 @@
   **中文更自然的话推荐 Qwen3-TTS**（Apple Silicon 上走 MLX）：
 
   ```bash
-  pip install mlx-audio
+  ./scripts/setup-local-tts.sh      # 建环境 + 装依赖，跑完会打印启动命令
+  ```
+
+  手动装的话，**必须是 `mlx-audio[server]`**，少了 `[server]` 会报
+  `No module named 'fastapi'`：
+
+  ```bash
+  pip install "mlx-audio[server]"
   python -m mlx_audio.server --host 127.0.0.1 --port 8001
   ```
+
+  > 如果报 `No module named 'pkg_resources'`，说明装的是老的 `webrtcvad`：
+  > `pip install "setuptools<81"` 可以救，但正确做法是装 `[server]`
+  > （它拉的是 `webrtcvad-wheels`，不依赖 pkg_resources）。
 
   这个服务按请求里的 `model` 选模型，所以换模型不用重启：
   Qwen3-TTS 和 VoxCPM 都走同一个 8001。
