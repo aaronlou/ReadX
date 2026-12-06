@@ -221,6 +221,8 @@ export interface CloudTtsSynthesizeResponse {
   hint?: string;
   /** 实际是哪个服务商合成的 —— 可能不是请求里指定的那个（回落到备选） */
   providerId?: string;
+  /** 给面板显示用的标签，形如 "Qwen3-TTS 1.7B bf16" */
+  providerLabel?: string;
 }
 
 export type RuntimeMessage =

@@ -188,9 +188,9 @@ async function handleCloudTts(
   let last: CloudTtsSynthesizeResponse | null = null;
   for (const candidate of chain) {
     const result = await synthesizeWith(candidate, message, settings);
-    if (result.ok) {
-      return { ...result, providerId: candidate.id };
-    }
+    // synthesizeWith 已经把**实际**干活的这家报上来了 —— 徽标显示
+    // "配置的服务商"会误导人：开了「本地优先」时，选豆包可能实际走本地。
+    if (result.ok) return result;
 
     last = result;
     // 只有"根本没连上"才算本地不可用。HTTP 4xx/5xx 说明服务在，
@@ -233,7 +233,15 @@ async function synthesizeWith(
       voice: voiceForCandidate(spec, message, settings) ?? message.voice,
       credentials,
     });
-    return { ok: true, ...result };
+    // 用**实际**这家 + 它的模型名拼标签。只读 model 这一个非敏感字段，
+    // Key 不出扩展上下文。
+    const model = shortenModel(credentials.model ?? '');
+    return {
+      ok: true,
+      ...result,
+      providerId: spec.id,
+      providerLabel: model ? `${spec.name} · ${model}` : spec.name,
+    };
   } catch (error) {
     if (error instanceof CloudTtsError) {
       console.warn('[ReadX] 语音合成失败', spec.id, error.message);

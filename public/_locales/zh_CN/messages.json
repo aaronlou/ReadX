@@ -32,6 +32,15 @@
   "bg_unknownProvider": {
     "message": "未知的语音服务商：{0}"
   },
+  "cloudTts_needGesture": {
+    "message": "点一下页面任意处，朗读就会继续"
+  },
+  "cloudTts_needGestureTimeout": {
+    "message": "播放被浏览器拦下了 —— 页面需要先被点一下"
+  },
+  "cloudTts_needGestureTimeoutHint": {
+    "message": "Chrome 会拦住还没被用户点过的页面里的音频。在 x.com 上随便点一下，再按播放。"
+  },
   "cloudTts_noVoiceForLang": {
     "message": "{0} 还没有可用于 {1} 的音色"
   },

@@ -309,6 +309,46 @@ describe('Reader 跳过短帖', () => {
   });
 });
 
+describe('折叠长帖（Show more）', () => {
+  it('展开之后仍然会推进到下一条', async () => {
+    // 回归测试：0.2.1 加了「读之前先展开 Show more」之后，
+    // 有人反馈不会自动滚动到下一条了。这条断言盯住"展开完还要能继续"。
+    const posts = buildTimeline([
+      {
+        id: '1',
+        text: '前半截',
+        truncated: true,
+        fullText: '前半截。这是被折叠起来的后半部分内容。',
+      },
+      { id: '2', text: '这是第二条帖子，应该被自动推进到。' },
+    ]);
+    installFakeLayout(posts);
+
+    const tts = new FakeTts();
+    const reader = makeReader(tts, new FakeTranslation(), { autoAdvance: true });
+
+    await reader.start();
+
+    const spoken = tts.spoken.join(' ');
+    expect(spoken).toContain('后半部分');
+    expect(spoken).toContain('这是第二条帖子');
+  });
+
+  it('没有 Show more 的帖子不受影响', async () => {
+    const posts = buildTimeline([
+      { id: '1', text: '第一条完整帖子。' },
+      { id: '2', text: '第二条完整帖子。' },
+    ]);
+    installFakeLayout(posts);
+
+    const tts = new FakeTts();
+    const reader = makeReader(tts, new FakeTranslation(), { autoAdvance: true });
+
+    await reader.start();
+    expect(tts.spoken.join(' ')).toContain('第二条完整帖子');
+  });
+});
+
 describe('Reader 定位', () => {
   it('start() 从锚线所在的帖子开始读', async () => {
     const posts = buildTimeline(SEED.slice(0, 3));

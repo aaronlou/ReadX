@@ -18,6 +18,9 @@ export class TtsEngineSwitch implements TtsProvider {
 
   /** 给 UI 报错用 */
   onError: ((message: string, hint?: string) => void) | null = null;
+  /** 不致命、也不该触发降级的提示（比如提示用户点一下页面） */
+  onNotice: ((message: string) => void) | null = null;
+  onProviderLabel: ((label: string) => void) | null = null;
 
   private degraded = false;
   private lastEngine: TtsEngine | null = null;
@@ -36,6 +39,12 @@ export class TtsEngineSwitch implements TtsProvider {
     private readonly getEngine: () => TtsEngine,
   ) {
     // 子引擎的错误先记下来，等降级时把具体原因一起带上
+    (this.cloud as { onNotice?: (message: string) => void }).onNotice = (message) => {
+      this.onNotice?.(message);
+    };
+    (this.cloud as { onProviderLabel?: (label: string) => void }).onProviderLabel = (label) => {
+      this.onProviderLabel?.(label);
+    };
     (this.cloud as { onError?: (message: string, hint?: string) => void }).onError = (
       message,
       hint,

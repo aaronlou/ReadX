@@ -54,6 +54,12 @@ export default defineContentScript({
     };
     void syncEngineLabel();
 
+    // 不致命、也不该降级的提示（比如"点一下页面继续"）
+    tts.onNotice = (message) => reader.note(message);
+
+    // 徽标要跟着**实际**干活的这家走，而不是设置里选的那家
+    tts.onProviderLabel = (label) => reader.setEngineLabel(label);
+
     tts.onError = (message, hint) => {
       console.warn('[ReadX]', t('content_speechEngine'), message, hint ?? '');
       const text = hint ? `${message} · ${hint}` : message;

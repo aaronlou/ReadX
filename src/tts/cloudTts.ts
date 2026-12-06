@@ -1,5 +1,6 @@
 import { browser } from '#imports';
 import { t } from '@/i18n';
+import { waitForUserGesture } from './audioUnlock';
 import { joinSegments } from '../core/text';
 import type { ReadXSettings } from '../settings';
 import type { CloudTtsSynthesizeResponse, TtsVoice } from '../types';
@@ -59,6 +60,15 @@ export class CloudTtsProvider implements TtsProvider {
 
   /** 出错时回调，让 UI 能把原因显示出来 */
   onError: ((message: string, hint?: string) => void) | null = null;
+  /** 不致命、也不该触发降级的提示（比如提示用户点一下页面） */
+  onNotice: ((message: string) => void) | null = null;
+  /**
+   * 实际是哪个服务商/模型在干活。
+   *
+   * 必须用**返回里的** providerId，不能用设置里选的那个 ——
+   * 开了「本地优先」时，选豆包但实际走本地，徽标显示豆包就是撒谎。
+   */
+  onProviderLabel: ((label: string) => void) | null = null;
 
   private readonly clips = new Map<string, Clip>();
   private readonly inflight = new Map<string, Promise<Clip>>();
@@ -429,15 +439,55 @@ export class CloudTtsProvider implements TtsProvider {
       opts.onSegment?.({ index: indexOffset, charIndex: 0 });
 
       opts.onStart?.();
-      audio.play().catch((error: unknown) => {
-        if ((error as Error)?.name === 'AbortError') return;
-        this.onError?.(
-          t('cloudTts_playbackRejected', [(error as Error).message]),
-          t('cloudTts_playbackRejectedHint'),
-        );
-        done('error');
-      });
+      this.startPlayback(audio, () => done('error'));
     });
+  }
+
+  /**
+   * 启动播放，专门处理**自动播放被拦**。
+   *
+   * Chrome 的规则：页面没有过用户手势时 `audio.play()` 抛 `NotAllowedError`。
+   * 用快捷键或 popup 启动朗读时就是这种情况 —— 页面本身没收到任何手势。
+   *
+   * 以前这里直接报错并**降级到系统语音**，用户看到的是"没反应 / 读一条就停"，
+   * 完全不知道点一下页面就好了。现在的做法是等他点一下再重试。
+   */
+  private startPlayback(audio: HTMLAudioElement, fail: () => void): void {
+    audio.play().catch((error: unknown) => {
+      const name = (error as Error)?.name;
+      if (name === 'AbortError') return;
+
+      if (name === 'NotAllowedError') {
+        void this.unlockThenPlay(audio, fail);
+        return;
+      }
+
+      this.onError?.(
+        t('cloudTts_playbackRejected', [(error as Error).message]),
+        t('cloudTts_playbackRejectedHint'),
+      );
+      fail();
+    });
+  }
+
+  /** 等一次用户手势，再重试播放 */
+  private async unlockThenPlay(audio: HTMLAudioElement, fail: () => void): Promise<void> {
+    // 注意用 onNotice 而不是 onError —— 这不是故障，不该触发降级
+    this.onNotice?.(t('cloudTts_needGesture'));
+
+    const gestured = await waitForUserGesture();
+    if (!gestured) {
+      this.onError?.(t('cloudTts_needGestureTimeout'), t('cloudTts_needGestureTimeoutHint'));
+      fail();
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch {
+      this.onError?.(t('cloudTts_needGestureTimeout'), t('cloudTts_needGestureTimeoutHint'));
+      fail();
+    }
   }
 
   private async requestClip(
@@ -458,6 +508,8 @@ export class CloudTtsProvider implements TtsProvider {
       // ID 是两套完全不同的东西（af_heart vs stella）。
       lang,
     })) as CloudTtsSynthesizeResponse | undefined;
+
+    if (response?.providerLabel) this.onProviderLabel?.(response.providerLabel);
 
     if (!response?.ok || !response.audio) {
       const error = new Error(response?.error || t('cloudTts_synthesisFailed')) as Error & { hint?: string };
@@ -522,14 +574,7 @@ export class CloudTtsProvider implements TtsProvider {
       audio.currentTime = 0;
 
       opts.onStart?.();
-      audio.play().catch((error: unknown) => {
-        if ((error as Error)?.name === 'AbortError') return;
-        this.onError?.(
-          t('cloudTts_playbackRejected', [(error as Error).message]),
-          t('cloudTts_playbackRejectedHint'),
-        );
-        done('error');
-      });
+      this.startPlayback(audio, () => done('error'));
     });
   }
 

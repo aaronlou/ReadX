@@ -32,6 +32,15 @@
   "bg_unknownProvider": {
     "message": "Unknown voice provider: {0}"
   },
+  "cloudTts_needGesture": {
+    "message": "Click anywhere on the page to start playback"
+  },
+  "cloudTts_needGestureTimeout": {
+    "message": "Playback was blocked — the page needs one click first"
+  },
+  "cloudTts_needGestureTimeoutHint": {
+    "message": "Chrome blocks audio on a page you haven't interacted with yet. Click anywhere on x.com and press play again."
+  },
   "cloudTts_noVoiceForLang": {
     "message": "{0} has no voice for {1}"
   },
